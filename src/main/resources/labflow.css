@@ -1,0 +1,45 @@
+.root {
+    -fx-font-family: "Segoe UI", "Inter", system-ui;
+    -fx-font-size: 13px;
+    -fx-focus-color: #2563EB;
+    -fx-faint-focus-color: transparent;
+}
+
+/* input berbentuk pil abu-abu */
+.text-field, .combo-box-base {
+    -fx-background-color: #F3F4F6;
+    -fx-background-radius: 16;
+    -fx-border-width: 0;
+    -fx-padding: 9 14;
+}
+.text-area { -fx-background-color: transparent; }
+.text-area .content { -fx-background-color: #111827.; -fx-background-radius: 16; }
+.text-area .scroll-pane { -fx-background-color: transparent; }
+
+/* tabel */
+.table-view { -fx-background-color: transparent; -fx-border-color: transparent; -fx-padding: 0; }
+.table-view .column-header-background { -fx-background-color: transparent; }
+.table-view .column-header, .table-view .filler {
+    -fx-background-color: transparent;
+    -fx-border-color: transparent transparent #ECEDEF transparent;
+    -fx-size: 36;
+}
+.table-view .column-header .label {
+    -fx-text-fill: #9A9CA5; -fx-font-size: 11px; -fx-font-weight: bold; -fx-alignment: CENTER_LEFT;
+}
+.table-row-cell { -fx-background-color: transparent; -fx-table-cell-border-color: transparent; -fx-cell-size: 44; }
+.table-row-cell:selected { -fx-background-color: #111827.; -fx-background-radius: 12; }
+.table-cell { -fx-text-fill: #111827; -fx-padding: 0 10; -fx-alignment: CENTER_LEFT; }
+.table-row-cell:selected .table-cell { -fx-text-fill: #111827; }
+
+/* daftar */
+.list-view { -fx-background-color: transparent; -fx-padding: 0; }
+.list-cell {
+    -fx-background-color: #F3F4F6; -fx-background-insets: 0 0 4 0;
+    -fx-background-radius: 14; -fx-padding: 12 14; -fx-text-fill: #111827;
+}
+.list-cell:selected { -fx-background-color: #111827.; -fx-text-fill: white; }
+.list-cell:empty { -fx-background-color: transparent; }
+
+/* kolom tanggal di dalam kotak abu-abu */
+.date-picker .text-field { -fx-background-color: transparent; -fx-padding: 0; }
