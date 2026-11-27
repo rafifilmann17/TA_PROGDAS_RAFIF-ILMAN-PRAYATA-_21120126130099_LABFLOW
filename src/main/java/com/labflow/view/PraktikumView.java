@@ -41,6 +41,9 @@ public class PraktikumView extends VBox {
         VBox.setVgrow(body, Priority.ALWAYS);
         getChildren().add(body);
         refreshList();
+
+        // status bisa berubah dari menu Checklist -> muat ulang kartu setiap halaman ini ditampilkan
+        parentProperty().addListener((o, old, p) -> { if (p != null) refreshList(); });
     }
 
     /** Dipakai halaman Checklist agar menampilkan praktikum yang sama. */
@@ -63,7 +66,7 @@ public class PraktikumView extends VBox {
 
         ScrollPane sp = new ScrollPane(list);
         sp.setFitToWidth(true);
-        sp.setStyle("-fx-background-color: transparent; -fx-background: transparent;");
+        sp.setStyle("-fx-background-color: transparent;");
         VBox.setVgrow(sp, Priority.ALWAYS);
 
         VBox box = new VBox(12, new HBox(8, search, plus), sp);

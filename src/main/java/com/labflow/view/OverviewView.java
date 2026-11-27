@@ -1,5 +1,8 @@
 package com.labflow.view;
 
+import com.labflow.model.Praktikum;
+
+import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
 import javafx.scene.Node;
@@ -12,43 +15,100 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
-/** Halaman Overview (kartu statistik, jadwal, progress, deadline). Data masih statis. */
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.TextStyle;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Locale;
+import java.util.function.ToIntFunction;
+import java.util.stream.Collectors;
+
+/**
+ * Halaman Overview. Semua angka diambil dari daftar praktikum dan checklist,
+ * dan dimuat ulang setiap halaman ini ditampilkan.
+ */
 public class OverviewView extends VBox {
 
     private static final String INK = "#111827";
     private static final String MUTED = "#9A9CA5";
     private static final String BLUE = "#2563EB";
     private static final String CARD = Ui.CARD;
+    private static final Locale ID = Locale.forLanguageTag("id-ID");
+    private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("d MMM yyyy", ID);
 
-    public OverviewView() {
+    private final ObservableList<Praktikum> daftar;
+    private final ToIntFunction<Praktikum> tahap;     // jumlah tahap checklist yang selesai (0-4)
+
+    public OverviewView(ObservableList<Praktikum> daftar, ToIntFunction<Praktikum> tahap) {
         super(18);
+        this.daftar = daftar;
+        this.tahap = tahap;
         setPadding(new Insets(26, 22, 26, 22));
+        parentProperty().addListener((o, old, p) -> { if (p != null) refresh(); });
+        refresh();
+    }
 
+    private void refresh() {
         VBox head = new VBox(2,
                 text("Overview", 26, true, INK),
                 text("Pantau aktivitas dan progres praktikum kamu.", 13, false, MUTED));
 
+        List<Praktikum> belum = daftar.stream()
+                .filter(p -> p.getTanggal() != null && !"Selesai".equals(p.getStatus()))
+                .sorted(Comparator.comparing(Praktikum::getTanggal))
+                .collect(Collectors.toList());
+
         GridPane stats = grid(25, 25, 25, 25);
-        stats.add(statCard("▤", "#E6EEFF", BLUE, "Total Praktikum", "08", "Seluruh kegiatan"), 0, 0);
-        stats.add(statCard("✓", "#E7F6EE", "#16A34A", "Selesai", "05", "Sudah diselesaikan"), 1, 0);
-        stats.add(statCard("◷", "#FDF0E0", "#D97706", "Berjalan", "02", "Sedang dikerjakan"), 2, 0);
-        stats.add(statCard("!", "#F3E8FF", "#9333EA", "Deadline", "03", "Perlu diperhatikan"), 3, 0);
+        stats.add(statCard("▤", "#E6EEFF", BLUE, "Total Praktikum", two(daftar.size()), "Seluruh kegiatan"), 0, 0);
+        stats.add(statCard("✓", "#E7F6EE", "#16A34A", "Selesai", two(count("Selesai")), "Sudah diselesaikan"), 1, 0);
+        stats.add(statCard("◷", "#FDF0E0", "#D97706", "Berjalan", two(count("Berjalan")), "Sedang dikerjakan"), 2, 0);
+        stats.add(statCard("!", "#F3E8FF", "#9333EA", "Deadline", two(belum.size()), "Perlu diperhatikan"), 3, 0);
 
         GridPane panels = grid(36, 36, 28);
-        panels.add(panel("Jadwal Praktikum", "Agenda kegiatan terdekat",
-                scheduleRow("SEN", "24", "Pemrograman Java", "08.00 - 10.00", "Selesai"),
-                scheduleRow("SEL", "25", "Elektronika Dasar", "10.00 - 12.00", "Berjalan"),
-                scheduleRow("RAB", "26", "Jaringan Komputer", "13.00 - 15.00", "Terjadwal")), 0, 0);
-        panels.add(panel("Progress Praktikum", "Perkembangan kegiatan kamu",
-                progressItem("Pemrograman Java", 100),
-                progressItem("Elektronika Dasar", 65),
-                progressItem("Jaringan Komputer", 30)), 1, 0);
-        panels.add(panel("Deadline", "Tugas yang perlu diselesaikan",
-                deadlineRow("#DC2626", "Laporan Pemrograman", "Besok, 23.59"),
-                deadlineRow("#D97706", "Laporan Elektronika", "28 November 2026"),
-                deadlineRow(BLUE, "Persiapan Praktikum", "30 November 2026")), 2, 0);
+        panels.add(jadwalPanel(), 0, 0);
+        panels.add(progressPanel(), 1, 0);
+        panels.add(deadlinePanel(belum), 2, 0);
 
-        getChildren().addAll(head, stats, panels);
+        getChildren().setAll(head, stats, panels);
+    }
+
+    // ---------- panel ----------
+
+    private VBox jadwalPanel() {
+        LocalDate today = LocalDate.now();
+        List<Node> rows = new ArrayList<>();
+        daftar.stream()
+                .filter(p -> p.getTanggal() != null && !p.getTanggal().isBefore(today))
+                .sorted(Comparator.comparing(Praktikum::getTanggal))
+                .limit(3)
+                .forEach(p -> rows.add(scheduleRow(p)));
+        if (rows.isEmpty()) rows.add(kosong("Belum ada jadwal mendatang."));
+        return panel("Jadwal Praktikum", "Agenda kegiatan terdekat", rows.toArray(new Node[0]));
+    }
+
+    private VBox progressPanel() {
+        List<Node> rows = new ArrayList<>();
+        daftar.stream().limit(4).forEach(p -> rows.add(progressItem(p)));
+        if (rows.isEmpty()) rows.add(kosong("Belum ada praktikum."));
+        return panel("Progress Praktikum", "Perkembangan checklist kamu", rows.toArray(new Node[0]));
+    }
+
+    private VBox deadlinePanel(List<Praktikum> belum) {
+        List<Node> rows = new ArrayList<>();
+        for (Praktikum p : belum.stream().limit(3).collect(Collectors.toList())) {
+            long d = ChronoUnit.DAYS.between(LocalDate.now(), p.getTanggal());
+            String warna = d <= 1 ? "#DC2626" : d <= 3 ? "#D97706" : BLUE;
+            String kapan = d < 0 ? "Terlambat " + (-d) + " hari"
+                    : d == 0 ? "Hari ini"
+                    : d == 1 ? "Besok"
+                    : d + " hari lagi";
+            rows.add(deadlineRow(warna, p.getNamaPraktikum(), kapan + " · " + p.getTanggal().format(FMT)));
+        }
+        if (rows.isEmpty()) rows.add(kosong("Tidak ada deadline."));
+        return panel("Deadline", "Tugas yang perlu diselesaikan", rows.toArray(new Node[0]));
     }
 
     // ---------- komponen ----------
@@ -77,21 +137,26 @@ public class OverviewView extends VBox {
         return p;
     }
 
-    private HBox scheduleRow(String day, String date, String name, String time, String status) {
-        VBox d = new VBox(0, text(day, 10, true, MUTED), text(date, 20, true, INK));
+    private HBox scheduleRow(Praktikum p) {
+        String hari = p.getTanggal().getDayOfWeek().getDisplayName(TextStyle.SHORT, ID).toUpperCase(ID);
+        VBox d = new VBox(0, text(hari, 10, true, MUTED),
+                text(String.valueOf(p.getTanggal().getDayOfMonth()), 20, true, INK));
         d.setAlignment(Pos.CENTER);
         d.setMinWidth(36);
-        VBox t = new VBox(2, text(name, 13, true, INK), text(time, 11, false, MUTED));
-        return rowBox(d, t, spacer(), badge(status));
+        VBox t = new VBox(2, text(p.getNamaPraktikum(), 13, true, INK), text(p.getMataKuliah(), 11, false, MUTED));
+        return rowBox(d, t, spacer(), badge(p.getStatus()));
     }
 
-    private VBox progressItem(String name, int pct) {
-        HBox top = new HBox(text(name, 13, true, INK), spacer(), text(pct + "%", 12, true, BLUE));
+    /** Judul = mata kuliah, subjudul = nama praktikum, persen = tahap checklist x 25%. */
+    private VBox progressItem(Praktikum p) {
+        int pct = tahap.applyAsInt(p) * 25;
+        String warna = pct == 100 ? "#16A34A" : BLUE;
+        HBox top = new HBox(text(p.getMataKuliah(), 13, true, INK), spacer(), text(pct + "%", 12, true, warna));
         ProgressBar bar = new ProgressBar(pct / 100.0);
         bar.setMaxWidth(Double.MAX_VALUE);
-        bar.setPrefHeight(8);
-        bar.setStyle("-fx-accent: " + BLUE + "; -fx-control-inner-background: #E3E8F2;");
-        VBox item = new VBox(3, top, text("Modul Praktikum", 11, false, MUTED), bar);
+        bar.setPrefHeight(10);
+        bar.setStyle("-fx-accent: " + warna + ";");
+        VBox item = new VBox(3, top, text(p.getNamaPraktikum(), 11, false, MUTED), bar);
         item.setPadding(new Insets(0, 0, 8, 0));
         return item;
     }
@@ -108,23 +173,35 @@ public class OverviewView extends VBox {
         HBox r = new HBox(14, nodes);
         r.setAlignment(Pos.CENTER_LEFT);
         r.setPadding(new Insets(12, 14, 12, 14));
-        r.setStyle("-fx-background-color: #F6F8FC; -fx-background-radius: 10;");
+        r.setStyle("-fx-background-color: #F6F7F9; -fx-background-radius: 14;");
         return r;
     }
 
     // ---------- helper ----------
 
+    private long count(String status) {
+        return daftar.stream().filter(p -> status.equals(p.getStatus())).count();
+    }
+
+    private static String two(long n) {
+        return String.format("%02d", n);
+    }
+
+    private static Label kosong(String s) {
+        Label l = text(s, 12, false, MUTED);
+        l.setPadding(new Insets(8, 0, 8, 0));
+        return l;
+    }
+
     private static Label badge(String status) {
         String bg, fg;
-        switch (status) {
-            case "Selesai":  bg = "#E7F6EE"; fg = "#16A34A"; break;
-            case "Berjalan": bg = "#E6EEFF"; fg = BLUE;      break;
-            default:         bg = "#FDF0E0"; fg = "#D97706";
-        }
-        Label l = new Label(status);
+        if ("Selesai".equals(status))       { bg = "#E7F6EE"; fg = "#16A34A"; }
+        else if ("Berjalan".equals(status)) { bg = "#E6EEFF"; fg = BLUE; }
+        else                                { bg = "#FDF0E0"; fg = "#D97706"; }
+        Label l = new Label(status == null ? "" : status);
         l.setStyle("-fx-background-color: " + bg + "; -fx-text-fill: " + fg
                 + "; -fx-font-size: 10px; -fx-font-weight: bold;"
-                + "-fx-background-radius: 7; -fx-padding: 5 10;");
+                + "-fx-background-radius: 99; -fx-padding: 5 10;");
         return l;
     }
 

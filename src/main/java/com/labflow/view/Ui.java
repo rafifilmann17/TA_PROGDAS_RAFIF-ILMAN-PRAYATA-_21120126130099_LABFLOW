@@ -8,7 +8,7 @@ import javafx.scene.layout.VBox;
 
 /** Helper kecil yang dipakai semua halaman baru. */
 final class Ui {
-    static final String CARD = "-fx-background-color: #F8F7F3 ; -fx-background-radius: 22;";
+    static final String CARD = "-fx-background-color: White ; -fx-background-radius: 22;";
 
     /** Pasang padding + judul halaman ke sebuah VBox. */
     static void init(VBox page, String title, String subtitle) {

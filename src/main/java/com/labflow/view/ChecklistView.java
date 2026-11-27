@@ -14,16 +14,17 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 /**
- * Checklist per praktikum. Setiap praktikum yang ditambahkan di menu Praktikum
- * punya 4 tahap: Tugas Pendahuluan, Praktikum, Laporan Praktikum, dan Responsi.
+ * Checklist per praktikum: Tugas Pendahuluan, Praktikum, Laporan Praktikum, Responsi.
  * Responsi bisa "Free" (otomatis selesai) atau "Tidak Free" (harus dicentang).
+ * Saat keempat tahap 100%, pengguna diminta konfirmasi; kalau "Ya", status praktikum
+ * menjadi "Selesai". Kalau ada tahap yang dicabut lagi, status kembali "Berjalan".
  */
 public class ChecklistView extends VBox {
 
-    /** Status checklist satu praktikum. */
     private static class State {
         boolean pendahuluan, praktikum, laporan, responsi;
         boolean responsiFree;                     // true -> responsi otomatis selesai
+        boolean konfirmasi;                       // sudah dikonfirmasi "yakin selesai"
 
         boolean responsiSelesai() { return responsiFree || responsi; }
 
@@ -32,6 +33,8 @@ public class ChecklistView extends VBox {
                     + (laporan ? 1 : 0) + (responsiSelesai() ? 1 : 0);
         }
     }
+
+    private static final String ROW = "-fx-background-color: #F6F7F9; -fx-background-radius: 14;";
 
     private final ObservableList<Praktikum> source;
     private final Map<Praktikum, State> states = new IdentityHashMap<>();
@@ -43,7 +46,7 @@ public class ChecklistView extends VBox {
 
         ScrollPane sp = new ScrollPane(cards);
         sp.setFitToWidth(true);
-        sp.setStyle("-fx-background-color: transparent; -fx-background: transparent;");
+        sp.setStyle("-fx-background-color: transparent;");
         VBox.setVgrow(sp, Priority.ALWAYS);
         getChildren().add(sp);
 
@@ -52,10 +55,25 @@ public class ChecklistView extends VBox {
         refresh();
     }
 
+    private State stateFor(Praktikum p) {
+        return states.computeIfAbsent(p, k -> {
+            State s = new State();
+            if ("Selesai".equals(k.getStatus())) {          // praktikum yang sudah selesai -> semua tahap terisi
+                s.pendahuluan = s.praktikum = s.laporan = s.responsi = true;
+                s.konfirmasi = true;
+            }
+            return s;
+        });
+    }
+
+    /** Jumlah tahap yang sudah selesai (0-4); dipakai halaman Overview untuk progres. */
+    public int tahapSelesai(Praktikum p) {
+        return stateFor(p).selesai();
+    }
+
     private void refresh() {
         cards.getChildren().clear();
         for (Praktikum p : source) {
-            states.computeIfAbsent(p, k -> new State());
             VBox card = Ui.card();
             card.setPrefWidth(360);
             fill(card, p);
@@ -70,7 +88,7 @@ public class ChecklistView extends VBox {
 
     /** Isi (ulang) satu kartu praktikum; dipanggil lagi setiap ada centang berubah. */
     private void fill(VBox card, Praktikum p) {
-        State s = states.get(p);
+        State s = stateFor(p);
         card.getChildren().clear();
 
         Label name = new Label(p.getNamaPraktikum());
@@ -90,17 +108,23 @@ public class ChecklistView extends VBox {
         bar.setStyle("-fx-accent: " + warna + ";");
 
         card.getChildren().addAll(top, bar,
-                check("Tugas Pendahuluan", s.pendahuluan, v -> s.pendahuluan = v, card, p),
-                check("Praktikum", s.praktikum, v -> s.praktikum = v, card, p),
-                check("Laporan Praktikum", s.laporan, v -> s.laporan = v, card, p),
+                check("Tugas Pendahuluan", s.pendahuluan, v -> s.pendahuluan = v, s, card, p),
+                check("Praktikum", s.praktikum, v -> s.praktikum = v, s, card, p),
+                check("Laporan Praktikum", s.laporan, v -> s.laporan = v, s, card, p),
                 responsiRow(s, card, p));
     }
 
-    private HBox check(String text, boolean on, Consumer<Boolean> set, VBox card, Praktikum p) {
+    private HBox check(String text, boolean on, Consumer<Boolean> set, State s, VBox card, Praktikum p) {
         CheckBox cb = new CheckBox(text);
+        cb.setStyle("-fx-text-fill: #111827;");
         cb.setSelected(on);
         cb.setOpacity(on ? 0.55 : 1);
-        cb.setOnAction(e -> { set.accept(cb.isSelected()); fill(card, p); });
+        cb.setOnAction(e -> {
+            boolean v = cb.isSelected();
+            set.accept(v);
+            afterChange(s, p, () -> set.accept(!v));    // dibatalkan kalau konfirmasi "Belum"
+            fill(card, p);
+        });
         HBox r = new HBox(10, (Node) cb);
         r.setAlignment(Pos.CENTER_LEFT);
         r.setPadding(new Insets(10, 14, 10, 14));
@@ -108,7 +132,6 @@ public class ChecklistView extends VBox {
         return r;
     }
 
-    /** Responsi: pilih Free / Tidak Free. Free = otomatis selesai, Tidak Free = ada kotak centang. */
     private VBox responsiRow(State s, VBox card, Praktikum p) {
         Label title = new Label("Responsi");
         title.setStyle("-fx-text-fill: #111827;");
@@ -118,7 +141,9 @@ public class ChecklistView extends VBox {
         ToggleButton free = pilihan("Free", g, s.responsiFree);
         g.selectedToggleProperty().addListener((o, old, now) -> {
             if (now == null) { old.setSelected(true); return; }   // salah satu harus selalu terpilih
-            s.responsiFree = now == free;
+            boolean nf = now == free;
+            s.responsiFree = nf;
+            afterChange(s, p, () -> s.responsiFree = !nf);
             fill(card, p);
         });
 
@@ -132,14 +157,49 @@ public class ChecklistView extends VBox {
             box.getChildren().add(info);
         } else {
             CheckBox cb = new CheckBox("Responsi sudah dikerjakan");
+            cb.setStyle("-fx-text-fill: #111827;");
             cb.setSelected(s.responsi);
             cb.setOpacity(s.responsi ? 0.55 : 1);
-            cb.setOnAction(e -> { s.responsi = cb.isSelected(); fill(card, p); });
+            cb.setOnAction(e -> {
+                boolean v = cb.isSelected();
+                s.responsi = v;
+                afterChange(s, p, () -> s.responsi = !v);
+                fill(card, p);
+            });
             box.getChildren().add(cb);
         }
         box.setPadding(new Insets(10, 14, 10, 14));
         box.setStyle(ROW);
         return box;
+    }
+
+    /**
+     * Dipanggil setiap checklist berubah. Kalau semua tahap 100% -> tanya konfirmasi;
+     * "Ya" -> status jadi Selesai, "Belum" -> perubahan terakhir dibatalkan (undo).
+     * Kalau belum 100% -> status ikut menyesuaikan (Berjalan).
+     */
+    private void afterChange(State s, Praktikum p, Runnable undo) {
+        if (s.selesai() == 4 && !s.konfirmasi) {
+            ButtonType ya = new ButtonType("Ya, sudah selesai", ButtonBar.ButtonData.OK_DONE);
+            ButtonType belum = new ButtonType("Belum", ButtonBar.ButtonData.CANCEL_CLOSE);
+            Alert a = new Alert(Alert.AlertType.CONFIRMATION, null, ya, belum);
+            a.setTitle("Konfirmasi Selesai");
+            a.setHeaderText("Semua tahap sudah 100%");
+            a.setContentText("Apakah sudah benar dan kamu yakin " + p.getNamaPraktikum() + " terhitung selesai?");
+            if (a.showAndWait().orElse(belum) == ya) {
+                s.konfirmasi = true;
+                p.setStatus("Selesai");
+            } else {
+                undo.run();
+            }
+        } else if (s.selesai() < 4) {
+            s.konfirmasi = false;
+            if ("Selesai".equals(p.getStatus())) {
+                p.setStatus("Berjalan");
+            } else if ("Belum Dimulai".equals(p.getStatus()) && s.selesai() > 0) {
+                p.setStatus("Berjalan");
+            }
+        }
     }
 
     private static ToggleButton pilihan(String text, ToggleGroup g, boolean on) {
@@ -152,8 +212,6 @@ public class ChecklistView extends VBox {
                 + "-fx-font-weight: bold; -fx-cursor: hand;");
         return b;
     }
-
-    private static final String ROW = "-fx-background-color: #F6F7F9; -fx-background-radius: 14;";
 
     private static Region spacer() {
         Region r = new Region();
