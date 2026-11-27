@@ -1,9 +1,12 @@
 package com.labflow;
 
+import com.labflow.model.AkunStore;
 import com.labflow.model.Praktikum;
 import com.labflow.view.CatatanView;
 import com.labflow.view.ChecklistView;
 import com.labflow.view.CrudView;
+import com.labflow.view.Inbox;
+import com.labflow.view.JadwalView;
 import com.labflow.view.LoginView;
 import com.labflow.view.OverviewView;
 import com.labflow.view.PraktikumView;
@@ -59,6 +62,11 @@ public class Main extends Application {
     private final Label nameLabel = new Label();       // nama pengguna di top bar
     private final Label avatarLabel = new Label();
     private final Label promoInfo = new Label();       // teks di kartu "Semester Aktif"
+    private final Label roleLabel = new Label();       // prodi dan universitas di top bar
+    private final Label chatBadge = new Label();       // angka pesan belum dibaca
+    private final Popup inboxPopup = new Popup();      // popup pesan dari asisten/dosen
+    private final Inbox inbox = new Inbox();
+    private long lastInboxHide;
     private Stage stage;
     private BorderPane appRoot;                        // dibuat sekali, dipakai ulang setiap login
     private Button activeButton;
@@ -75,16 +83,22 @@ public class Main extends Application {
         stage.show();
     }
 
-    private void showApp(Stage stage, String nama) {
+    private void showApp(Stage stage, AkunStore.Akun akun) {
         if (appRoot == null) appRoot = buildApp();   // dibuat sekali, jadi data tidak hilang saat keluar lalu masuk lagi
-        nameLabel.setText(nama);
-        avatarLabel.setText(nama.substring(0, 1).toUpperCase());
+        nameLabel.setText(akun.nama());
+        avatarLabel.setText(akun.nama().substring(0, 1).toUpperCase());
+        boolean adaProfil = !akun.prodi().isBlank() || !akun.universitas().isBlank();
+        roleLabel.setText(adaProfil ? akun.prodi() + " · " + akun.universitas() : "Mahasiswa");
+        roleLabel.setTooltip(adaProfil ? new Tooltip("Fakultas: " + akun.fakultas()
+                + "\nProgram Studi: " + akun.prodi()
+                + "\nUniversitas: " + akun.universitas()) : null);
         stage.getScene().setRoot(appRoot);
     }
 
     /** Keluar: kembali ke halaman login. Data tetap ada selama aplikasi belum ditutup. */
     private void logout() {
         deadlinePopup.hide();
+        inboxPopup.hide();
         stage.getScene().setRoot(new LoginView(nama -> showApp(stage, nama)));
     }
 
@@ -101,6 +115,8 @@ public class Main extends Application {
 
         deadlinePopup.setAutoHide(true);
         deadlinePopup.setOnHidden(e -> lastPopupHide = System.currentTimeMillis());
+        inboxPopup.setAutoHide(true);
+        inboxPopup.setOnHidden(e -> lastInboxHide = System.currentTimeMillis());
 
         // Setiap halaman dibuat SEKALI, supaya isi form tidak ter-reset saat pindah menu.
         PraktikumView praktikum = new PraktikumView();
@@ -114,7 +130,7 @@ public class Main extends Application {
         navButton("≣", "Laporan", CrudView.laporan());
         navButton("✦", "Eksperimen", CrudView.eksperimen());
         sidebar.getChildren().add(groupLabel("WORKSPACE"));
-        Button jadwalBtn = navButton("◷", "Jadwal", CrudView.jadwal());
+        Button jadwalBtn = navButton("◷", "Jadwal", new JadwalView());
         navButton("✎", "Catatan", new CatatanView());
 
         Region spacer = new Region();
@@ -159,6 +175,7 @@ public class Main extends Application {
         b.setStyle(ACTIVE);
         pages.getChildren().setAll(page);
         updateBadge();   // status praktikum bisa berubah dari halaman lain
+        updateChatBadge();
     }
 
     private VBox groupLabel(String text) {
@@ -199,7 +216,7 @@ public class Main extends Application {
                 + "-fx-font-weight: bold; -fx-min-width: 38; -fx-min-height: 38;");
         Label name = nameLabel;
         name.setStyle("-fx-text-fill: #111827; -fx-font-weight: bold; -fx-font-size: 13px;");
-        Label role = new Label("Engineering Student");
+        Label role = roleLabel;
         role.setStyle("-fx-text-fill: #9A9CA5; -fx-font-size: 11px;");
         StackPane keluar = iconButton(LOGOUT, null);
         Tooltip.install(keluar, new Tooltip("Keluar"));
@@ -220,10 +237,12 @@ public class Main extends Application {
         Region grow = new Region();
         HBox.setHgrow(grow, Priority.ALWAYS);
 
+        StackPane chat = iconButton(CHAT, chatBadge);
+        chat.setOnMouseClicked(e -> toggleInboxPopup(chat));
         StackPane bell = iconButton(BELL, bellBadge);
         bell.setOnMouseClicked(e -> toggleDeadlinePopup(bell));
 
-        HBox bar = new HBox(14, user, date, grow, search, iconButton(CHAT, null), bell);
+        HBox bar = new HBox(14, user, date, grow, search, chat, bell);
         bar.setAlignment(Pos.CENTER_LEFT);
         bar.setPadding(new Insets(10, 16, 10, 16));
         bar.setStyle("-fx-background-color: #E3E6E8; -fx-background-radius: 22;");
@@ -321,6 +340,23 @@ public class Main extends Application {
         box.setStyle("-fx-background-color: white; -fx-background-radius: 20;"
                 + "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.25), 20, 0.1, 0, 6);");
         return box;
+    }
+
+    private void updateChatBadge() {
+        int n = inbox.belumDibaca();
+        chatBadge.setText(String.valueOf(n));
+        chatBadge.setVisible(n > 0);
+        chatBadge.setManaged(n > 0);
+    }
+
+    private void toggleInboxPopup(Node chat) {
+        if (inboxPopup.isShowing()) { inboxPopup.hide(); return; }
+        if (System.currentTimeMillis() - lastInboxHide < 250) return;
+        StackPane wrap = new StackPane(inbox.panel(this::updateChatBadge));
+        wrap.setPadding(new Insets(14));
+        inboxPopup.getContent().setAll(wrap);
+        Bounds b = chat.localToScreen(chat.getBoundsInLocal());
+        inboxPopup.show(chat, b.getMaxX() - 354, b.getMaxY() - 4);
     }
 
     public static void main(String[] args) {
