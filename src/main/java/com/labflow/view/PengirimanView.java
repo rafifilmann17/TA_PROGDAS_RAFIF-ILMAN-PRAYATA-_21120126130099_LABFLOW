@@ -87,6 +87,7 @@ public class PengirimanView extends VBox {
     }
 
     private void segarkan() {
+        if (dipilih != null && !daftar.contains(dipilih)) dipilih = null;   // praktikum yang sudah dihapus
         gambarDaftar();
         gambarDetail();
     }
@@ -283,12 +284,13 @@ public class PengirimanView extends VBox {
 
     /** Pilih file (boleh banyak) -> isi nama, kelompok, modul -> simpan dan kirim ke asisten. */
     private void kirimBerkas(Praktikum p) {
-        List<File> dipilihFile = FormKirim.pilih(getScene().getWindow());
-        if (dipilihFile == null || dipilihFile.isEmpty()) return;
-        Optional<FormKirim.Hasil> hasil = FormKirim.tampil(getScene().getWindow(), "Kirim " + judul, dipilihFile);
-        if (hasil.isEmpty()) return;
-        FormKirim.Hasil d = hasil.get();
         try {
+            List<File> dipilihFile = FormKirim.pilih(getScene().getWindow());
+            if (dipilihFile == null || dipilihFile.isEmpty()) return;
+            Optional<FormKirim.Hasil> hasil = FormKirim.tampil(getScene().getWindow(), "Kirim " + judul, dipilihFile);
+            if (hasil.isEmpty()) return;
+            FormKirim.Hasil d = hasil.get();
+
             Files.createDirectories(folder);
             List<Path> tersimpan = new ArrayList<>();
             for (File f : d.files()) {
@@ -297,9 +299,11 @@ public class PengirimanView extends VBox {
                 tersimpan.add(tujuan);
             }
             store.kirim(p, tersimpan, String.join(", ", d.nama()), d.kelompok(), d.modul());
+            dipilih = p;                       // tetap di praktikum yang baru dikirimi
             segarkan();
-        } catch (IOException e) {
-            Alert a = new Alert(Alert.AlertType.WARNING, "Gagal mengirim: " + e.getMessage());
+        } catch (IOException | RuntimeException e) {
+            e.printStackTrace();               // juga tercetak di console untuk dilacak
+            Alert a = new Alert(Alert.AlertType.WARNING, "Gagal mengirim: " + e);
             a.setHeaderText(null);
             a.showAndWait();
         }

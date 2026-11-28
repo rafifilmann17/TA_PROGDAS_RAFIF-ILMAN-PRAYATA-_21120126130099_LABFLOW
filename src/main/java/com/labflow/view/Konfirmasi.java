@@ -107,6 +107,7 @@ final class Konfirmasi {
         sc.setOnKeyPressed(e -> { if (e.getCode() == KeyCode.ESCAPE) st.close(); });
         st.setScene(sc);
         st.showAndWait();
+        if (owner != null) owner.requestFocus();      // kembalikan fokus ke jendela utama
         return hasil[0];
     }
 

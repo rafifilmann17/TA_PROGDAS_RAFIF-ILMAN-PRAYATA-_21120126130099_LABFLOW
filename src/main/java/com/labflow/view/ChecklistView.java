@@ -38,6 +38,10 @@ public class ChecklistView extends VBox {
         }
     }
 
+    // kartu praktikum yang sudah selesai dan dikonfirmasi: latar hijau lembut
+    private static final String SELESAI = Ui.CARD + "-fx-background-color: #F0FDF4;"
+            + "-fx-border-color: #BBF7D0; -fx-border-radius: 22; -fx-border-width: 1.5;";
+
     private static final String ROW = "-fx-background-color: #F6F7F9; -fx-background-radius: 14;";
 
     private final ObservableList<Praktikum> source;
@@ -136,6 +140,13 @@ public class ChecklistView extends VBox {
         HBox top = new HBox(8, new VBox(0, name, mk), spacer(), count);
         top.setAlignment(Pos.CENTER_LEFT);
 
+        boolean tuntas = s.konfirmasi && done == 4;
+        card.setStyle(tuntas ? SELESAI : Ui.CARD);
+        if (tuntas) {                                  // sudah selesai & dikonfirmasi -> tampilan "telah selesai"
+            card.getChildren().addAll(top, tampilanSelesai(s, card, p));
+            return;
+        }
+
         ProgressBar bar = new ProgressBar(done / 4.0);
         bar.setMaxWidth(Double.MAX_VALUE);
         bar.setStyle("-fx-accent: " + warna + ";");
@@ -145,6 +156,29 @@ public class ChecklistView extends VBox {
                 check("Praktikum", s.praktikum, v -> s.praktikum = v, s, card, p),
                 tahapRow("Laporan Praktikum", laporan, p),
                 responsiRow(s, card, p));
+    }
+
+    /** Isi kartu saat praktikum sudah selesai: centang hijau + "Praktikum telah selesai". */
+    private VBox tampilanSelesai(State s, VBox card, Praktikum p) {
+        Label ikon = new Label("✓");
+        ikon.setAlignment(Pos.CENTER);
+        ikon.setStyle("-fx-background-color: #16A34A; -fx-background-radius: 99; -fx-text-fill: white;"
+                + "-fx-font-size: 30px; -fx-font-weight: bold; -fx-min-width: 68; -fx-min-height: 68;");
+        Label teks = new Label("Praktikum telah selesai");
+        teks.setStyle("-fx-text-fill: #15803D; -fx-font-size: 17px; -fx-font-weight: bold;");
+        Label sub = new Label("Semua tahapan sudah terpenuhi.");
+        sub.setStyle("-fx-text-fill: #6B7280; -fx-font-size: 12px;");
+        Button buka = Ui.btn("Buka Kembali", "#E5E7EB", "#475569");
+        buka.setOnAction(e -> {
+            s.konfirmasi = false;
+            s.ditunda = true;                          // jangan langsung ditanya lagi
+            if ("Selesai".equals(p.getStatus())) p.setStatus("Berjalan");
+            fill(card, p);
+        });
+        VBox v = new VBox(8, ikon, teks, sub, buka);
+        v.setAlignment(Pos.CENTER);
+        v.setPadding(new Insets(14, 0, 6, 0));
+        return v;
     }
 
     /** Tahap yang dikirim ke asisten: otomatis selesai (hijau) kalau sudah di-ACC. */

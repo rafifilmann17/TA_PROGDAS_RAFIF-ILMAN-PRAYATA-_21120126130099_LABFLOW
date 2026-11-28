@@ -66,6 +66,7 @@ final class FormKirim {
     static Optional<Hasil> tampil(Window owner, String judul, List<File> awal) {
         FormKirim f = new FormKirim(awal);
         f.buka(owner, judul);
+        if (owner != null) owner.requestFocus();      // kembalikan fokus ke jendela utama
         return Optional.ofNullable(f.hasil);
     }
 
@@ -193,8 +194,8 @@ final class FormKirim {
         String pesan = null;
         if (files.isEmpty()) pesan = "Pilih minimal satu file.";
         else if (nama.isEmpty()) pesan = "Isi minimal satu nama anggota.";
-        else if (!kel.matches("\\d{1,3}")) pesan = "Kelompok harus berupa angka.";
-        else if (!mod.matches("\\d{1,2}")) pesan = "Modul harus berupa angka.";
+        else if (kel.isEmpty()) pesan = "Isi kelompok (mis. 3).";
+        else if (mod.isEmpty()) pesan = "Isi modul (mis. 2).";
         else {
             for (File f : files) {
                 if (f.length() > MAKS) { pesan = f.getName() + " lebih dari 25 MB."; break; }
