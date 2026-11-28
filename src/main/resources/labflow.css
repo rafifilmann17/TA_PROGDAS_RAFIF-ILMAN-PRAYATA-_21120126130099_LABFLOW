@@ -1,4 +1,4 @@
-root {
+.root {
     -fx-font-family: "Segoe UI";
     -fx-font-size: 13px;
     -fx-focus-color: #2563EB;
@@ -39,3 +39,5 @@ root {
 .scroll-pane { -fx-background-color: transparent; -fx-padding: 0; }
 .scroll-pane > .viewport { -fx-background-color: transparent; }
 .check-box { -fx-text-fill: #111827; }
+
+.text-input { -fx-text-fill: #111827; -fx-prompt-text-fill: #9A9CA5; }

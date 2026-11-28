@@ -5,8 +5,11 @@ import com.labflow.model.Praktikum;
 import com.labflow.view.CatatanView;
 import com.labflow.view.ChecklistView;
 import com.labflow.view.CrudView;
+import com.labflow.view.DmView;
 import com.labflow.view.Inbox;
 import com.labflow.view.JadwalView;
+import com.labflow.view.PengirimanStore;
+import com.labflow.view.PengirimanView;
 import com.labflow.view.LoginView;
 import com.labflow.view.OverviewView;
 import com.labflow.view.PraktikumView;
@@ -64,9 +67,11 @@ public class Main extends Application {
     private final Label promoInfo = new Label();       // teks di kartu "Semester Aktif"
     private final Label roleLabel = new Label();       // prodi dan universitas di top bar
     private final Label chatBadge = new Label();       // angka pesan belum dibaca
-    private final Popup inboxPopup = new Popup();      // popup pesan dari asisten/dosen
     private final Inbox inbox = new Inbox();
+    private Button dmButton;                          // tombol DM di sidebar
+    private final Popup inboxPopup = new Popup();      // popup DM terbaru
     private long lastInboxHide;
+    private DmView dmView;
     private Stage stage;
     private BorderPane appRoot;                        // dibuat sekali, dipakai ulang setiap login
     private Button activeButton;
@@ -121,17 +126,23 @@ public class Main extends Application {
         // Setiap halaman dibuat SEKALI, supaya isi form tidak ter-reset saat pindah menu.
         PraktikumView praktikum = new PraktikumView();
         daftar = praktikum.getDaftarPraktikum();
-        ChecklistView checklist = new ChecklistView(daftar);
+        PengirimanStore laporanStore = new PengirimanStore();      // alur laporan mahasiswa <-> asisten
+        PengirimanStore tugasStore = new PengirimanStore();   // alur tugas pendahuluan mahasiswa <-> asisten
+        ChecklistView checklist = new ChecklistView(daftar, tugasStore, laporanStore);
         Node overview = new OverviewView(daftar, checklist::tahapSelesai);
 
         Button overviewBtn = navButton("▦", "Overview", overview);
         navButton("▤", "Praktikum", praktikum);
         navButton("☑", "Checklist", checklist);
-        navButton("≣", "Laporan", CrudView.laporan());
-        navButton("✦", "Eksperimen", CrudView.eksperimen());
+        navButton("≣", "Laporan",
+                new PengirimanView("Laporan", "Laporan Praktikum", "laporan", daftar, laporanStore, getHostServices()));
+        navButton("✦", "Tugas Pendahuluan",
+                new PengirimanView("Tugas Pendahuluan", "Tugas Pendahuluan", "tugas-pendahuluan", daftar, tugasStore, getHostServices()));
         sidebar.getChildren().add(groupLabel("WORKSPACE"));
         Button jadwalBtn = navButton("◷", "Jadwal", new JadwalView());
-        navButton("✎", "Catatan", new CatatanView());
+        navButton("✎", "Catatan", new CatatanView(getHostServices()));
+        dmView = new DmView(inbox, this::updateChatBadge);
+        dmButton = navButton("✉", "DM", dmView);
 
         Region spacer = new Region();
         VBox.setVgrow(spacer, Priority.ALWAYS);
@@ -238,7 +249,7 @@ public class Main extends Application {
         HBox.setHgrow(grow, Priority.ALWAYS);
 
         StackPane chat = iconButton(CHAT, chatBadge);
-        chat.setOnMouseClicked(e -> toggleInboxPopup(chat));
+        chat.setOnMouseClicked(e -> toggleInboxPopup(chat));   // ikon pesan -> popup DM terbaru
         StackPane bell = iconButton(BELL, bellBadge);
         bell.setOnMouseClicked(e -> toggleDeadlinePopup(bell));
 
@@ -349,10 +360,17 @@ public class Main extends Application {
         chatBadge.setManaged(n > 0);
     }
 
+    /** Ikon pesan: tampilkan DM terbaru; klik salah satu -> pindah ke menu DM dan buka percakapannya. */
     private void toggleInboxPopup(Node chat) {
         if (inboxPopup.isShowing()) { inboxPopup.hide(); return; }
         if (System.currentTimeMillis() - lastInboxHide < 250) return;
-        StackPane wrap = new StackPane(inbox.panel(this::updateChatBadge));
+        StackPane wrap = new StackPane(dmView.panelTerbaru(
+                k -> {
+                    inboxPopup.hide();
+                    dmButton.fire();            // pindah ke menu DM di sidebar
+                    dmView.buka(k.nama());      // lalu buka percakapan kontak yang diklik
+                },
+                () -> { inboxPopup.hide(); dmButton.fire(); }));
         wrap.setPadding(new Insets(14));
         inboxPopup.getContent().setAll(wrap);
         Bounds b = chat.localToScreen(chat.getBoundsInLocal());

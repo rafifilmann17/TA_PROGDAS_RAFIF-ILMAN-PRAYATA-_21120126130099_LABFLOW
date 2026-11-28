@@ -2,6 +2,7 @@ package com.labflow.view;
 
 import com.labflow.model.Praktikum;
 
+import javafx.application.Platform;
 import javafx.collections.ObservableList;
 import javafx.geometry.Insets;
 import javafx.geometry.Pos;
@@ -10,6 +11,7 @@ import javafx.scene.control.*;
 import javafx.scene.layout.*;
 
 import java.util.IdentityHashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
@@ -26,6 +28,8 @@ public class ChecklistView extends VBox {
         boolean responsiFree;                     // true -> responsi otomatis selesai
         boolean konfirmasi;                       // sudah dikonfirmasi "yakin selesai"
 
+        boolean ditunda;                          // konfirmasi selesai sudah ditanyakan
+
         boolean responsiSelesai() { return responsiFree || responsi; }
 
         int selesai() {
@@ -37,11 +41,15 @@ public class ChecklistView extends VBox {
     private static final String ROW = "-fx-background-color: #F6F7F9; -fx-background-radius: 14;";
 
     private final ObservableList<Praktikum> source;
+    private final PengirimanStore tugas;                  // alur Tugas Pendahuluan
+    private final PengirimanStore laporan;                // alur Laporan Praktikum
     private final Map<Praktikum, State> states = new IdentityHashMap<>();
     private final FlowPane cards = new FlowPane(14, 14);
 
-    public ChecklistView(ObservableList<Praktikum> source) {
+    public ChecklistView(ObservableList<Praktikum> source, PengirimanStore tugas, PengirimanStore laporan) {
         this.source = source;
+        this.tugas = tugas;
+        this.laporan = laporan;
         Ui.init(this, "Checklist", "Centang tahapan setiap praktikum yang sudah kamu tambahkan.");
 
         ScrollPane sp = new ScrollPane(cards);
@@ -68,7 +76,15 @@ public class ChecklistView extends VBox {
 
     /** Jumlah tahap yang sudah selesai (0-4); dipakai halaman Overview untuk progres. */
     public int tahapSelesai(Praktikum p) {
-        return stateFor(p).selesai();
+        State s = stateFor(p);
+        sinkron(s, p);
+        return s.selesai();
+    }
+
+    /** Dua tahap ini selesai otomatis kalau asisten sudah meng-ACC (menu Tugas Pendahuluan / Laporan). */
+    private void sinkron(State s, Praktikum p) {
+        s.pendahuluan = tugas.disetujui(p);
+        s.laporan = laporan.disetujui(p);
     }
 
     private void refresh() {
@@ -78,6 +94,22 @@ public class ChecklistView extends VBox {
             card.setPrefWidth(360);
             fill(card, p);
             cards.getChildren().add(card);
+        }
+        // laporan baru di-ACC asisten dan semua tahap sudah 100% -> tanyakan konfirmasi selesai
+        for (Praktikum p : source) {
+            State s = stateFor(p);
+            sinkron(s, p);
+            if (s.selesai() == 4 && !s.konfirmasi && !s.ditunda) {
+                s.ditunda = true;                       // supaya tidak ditanyakan dua kali
+                Platform.runLater(() -> {
+                    if (getScene() == null) return;
+                    if (tanyaSelesai(s, p)) {
+                        s.konfirmasi = true;
+                        p.setStatus("Selesai");
+                    }
+                    refresh();
+                });
+            }
         }
         if (source.isEmpty()) {
             Label empty = new Label("Belum ada praktikum. Tambahkan dulu di menu Praktikum.");
@@ -89,6 +121,7 @@ public class ChecklistView extends VBox {
     /** Isi (ulang) satu kartu praktikum; dipanggil lagi setiap ada centang berubah. */
     private void fill(VBox card, Praktikum p) {
         State s = stateFor(p);
+        sinkron(s, p);       // tahap laporan ikut hasil ACC asisten
         card.getChildren().clear();
 
         Label name = new Label(p.getNamaPraktikum());
@@ -108,10 +141,38 @@ public class ChecklistView extends VBox {
         bar.setStyle("-fx-accent: " + warna + ";");
 
         card.getChildren().addAll(top, bar,
-                check("Tugas Pendahuluan", s.pendahuluan, v -> s.pendahuluan = v, s, card, p),
+                tahapRow("Tugas Pendahuluan", tugas, p),
                 check("Praktikum", s.praktikum, v -> s.praktikum = v, s, card, p),
-                check("Laporan Praktikum", s.laporan, v -> s.laporan = v, s, card, p),
+                tahapRow("Laporan Praktikum", laporan, p),
                 responsiRow(s, card, p));
+    }
+
+    /** Tahap yang dikirim ke asisten: otomatis selesai (hijau) kalau sudah di-ACC. */
+    private HBox tahapRow(String judul, PengirimanStore store, Praktikum p) {
+        PengirimanStore.Status st = store.status(p);
+        boolean acc = st == PengirimanStore.Status.ACC;
+        String[] t = switch (st) {
+            case ACC -> new String[]{"DISETUJUI ASISTEN ✓", "#16A34A", "#DCFCE7"};
+            case MENUNGGU -> new String[]{"MENUNGGU REVIEW", "#2563EB", "#E8EEFF"};
+            case REVISI -> new String[]{"PERLU REVISI", "#EA580C", "#FDF0E0"};
+            case BELUM -> new String[]{"BELUM DIKIRIM", "#6B7280", "#E5E7EB"};
+        };
+        Label nama = new Label(judul);
+        nama.setStyle("-fx-text-fill: #111827;");
+        VBox teks = new VBox(1, nama);
+        if (!acc) {
+            Label ket = new Label("Kirim lewat menu " + (store == tugas ? "Tugas Pendahuluan" : "Laporan"));
+            ket.setStyle("-fx-text-fill: #9A9CA5; -fx-font-size: 10px;");
+            teks.getChildren().add(ket);
+        }
+        Label pill = new Label(t[0]);
+        pill.setStyle("-fx-background-color: " + t[2] + "; -fx-text-fill: " + t[1] + ";"
+                + "-fx-font-size: 10px; -fx-font-weight: bold; -fx-background-radius: 99; -fx-padding: 4 10;");
+        HBox r = new HBox(10, teks, spacer(), pill);
+        r.setAlignment(Pos.CENTER_LEFT);
+        r.setPadding(new Insets(10, 14, 10, 14));
+        r.setStyle(acc ? "-fx-background-color: #ECFDF3; -fx-background-radius: 14;" : ROW);
+        return r;
     }
 
     private HBox check(String text, boolean on, Consumer<Boolean> set, State s, VBox card, Praktikum p) {
@@ -180,13 +241,7 @@ public class ChecklistView extends VBox {
      */
     private void afterChange(State s, Praktikum p, Runnable undo) {
         if (s.selesai() == 4 && !s.konfirmasi) {
-            ButtonType ya = new ButtonType("Ya, sudah selesai", ButtonBar.ButtonData.OK_DONE);
-            ButtonType belum = new ButtonType("Belum", ButtonBar.ButtonData.CANCEL_CLOSE);
-            Alert a = new Alert(Alert.AlertType.CONFIRMATION, null, ya, belum);
-            a.setTitle("Konfirmasi Selesai");
-            a.setHeaderText("Semua tahap sudah 100%");
-            a.setContentText("Apakah sudah benar dan kamu yakin " + p.getNamaPraktikum() + " terhitung selesai?");
-            if (a.showAndWait().orElse(belum) == ya) {
+            if (tanyaSelesai(s, p)) {
                 s.konfirmasi = true;
                 p.setStatus("Selesai");
             } else {
@@ -194,12 +249,23 @@ public class ChecklistView extends VBox {
             }
         } else if (s.selesai() < 4) {
             s.konfirmasi = false;
+            s.ditunda = false;
             if ("Selesai".equals(p.getStatus())) {
                 p.setStatus("Berjalan");
             } else if ("Belum Dimulai".equals(p.getStatus()) && s.selesai() > 0) {
                 p.setStatus("Berjalan");
             }
         }
+    }
+
+    /** Dialog konfirmasi bergaya kartu. true = pengguna yakin praktikum ini selesai. */
+    private boolean tanyaSelesai(State s, Praktikum p) {
+        List<String> poin = List.of("Tugas Pendahuluan (disetujui asisten)", "Praktikum", "Laporan Praktikum (disetujui asisten)",
+                s.responsiFree ? "Responsi (Free)" : "Responsi");
+        return Konfirmasi.tanya(getScene() == null ? null : getScene().getWindow(), Konfirmasi.Nada.HIJAU,
+                "Selesaikan praktikum ini?",
+                "Semua tahap " + p.getNamaPraktikum() + " sudah 100%. Yakin praktikum ini terhitung selesai?",
+                poin, "Ya, Selesai", "Belum");
     }
 
     private static ToggleButton pilihan(String text, ToggleGroup g, boolean on) {
