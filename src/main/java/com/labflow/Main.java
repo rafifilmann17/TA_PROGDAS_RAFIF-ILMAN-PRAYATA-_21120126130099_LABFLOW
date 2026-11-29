@@ -8,6 +8,7 @@ import com.labflow.view.CrudView;
 import com.labflow.view.DmView;
 import com.labflow.view.Inbox;
 import com.labflow.view.JadwalView;
+import com.labflow.view.Tema;
 import com.labflow.view.PengirimanStore;
 import com.labflow.view.PengirimanView;
 import com.labflow.view.LoginView;
@@ -73,7 +74,7 @@ public class Main extends Application {
     private long lastInboxHide;
     private DmView dmView;
     private Stage stage;
-    private BorderPane appRoot;                        // dibuat sekali, dipakai ulang setiap login
+    private StackPane appRoot;                        // dibuat sekali, dipakai ulang setiap login
     private Button activeButton;
     private long lastPopupHide;
 
@@ -107,7 +108,7 @@ public class Main extends Application {
         stage.getScene().setRoot(new LoginView(nama -> showApp(stage, nama)));
     }
 
-    private BorderPane buildApp() {
+    private StackPane buildApp() {
         sidebar.setPadding(new Insets(24, 16, 16, 16));
         sidebar.setPrefWidth(230);
         sidebar.setMinWidth(230);
@@ -148,7 +149,6 @@ public class Main extends Application {
         VBox.setVgrow(spacer, Priority.ALWAYS);
         sidebar.getChildren().addAll(spacer, promo(jadwalBtn));
 
-        pages.setStyle("-fx-background-color: rgba(255,255,255,0.55); -fx-background-radius: 26;");
 
         HBox topBar = topBar();
         BorderPane right = new BorderPane();
@@ -158,13 +158,14 @@ public class Main extends Application {
 
         BorderPane root = new BorderPane();
         root.setPadding(new Insets(14));
-        root.setStyle("-fx-background-color: linear-gradient(to bottom right, #CFE2EC, #A9C0CE);");
         root.setLeft(sidebar);
         BorderPane.setMargin(sidebar, new Insets(0, 14, 0, 0));
         root.setCenter(right);
 
         open(overviewBtn, overview);   // halaman awal
-        return root;
+        StackPane latar = new StackPane(root);
+        latar.setStyle("-fx-background-color: " + Tema.LATAR + ";");   // latar abu-abu agak gelap
+        return latar;
     }
 
     /** Tombol sidebar: klik -> tampilkan halaman dan tandai tombol aktif. */
@@ -226,9 +227,9 @@ public class Main extends Application {
         av.setStyle("-fx-background-color: #2563EB; -fx-background-radius: 99; -fx-text-fill: white;"
                 + "-fx-font-weight: bold; -fx-min-width: 38; -fx-min-height: 38;");
         Label name = nameLabel;
-        name.setStyle("-fx-text-fill: #111827; -fx-font-weight: bold; -fx-font-size: 13px;");
+        name.setStyle("-fx-text-fill: #FFFFFF; -fx-font-weight: bold; -fx-font-size: 13px;");
         Label role = roleLabel;
-        role.setStyle("-fx-text-fill: #9A9CA5; -fx-font-size: 11px;");
+        role.setStyle("-fx-text-fill: #C5C9D0; -fx-font-size: 11px;");
         StackPane keluar = iconButton(LOGOUT, null);
         Tooltip.install(keluar, new Tooltip("Keluar"));
         keluar.setOnMouseClicked(e -> logout());
@@ -237,13 +238,14 @@ public class Main extends Application {
 
         String today = LocalDate.now().format(DateTimeFormatter.ofPattern("EEEE, d MMM", Locale.forLanguageTag("id-ID")));
         Label date = new Label(today + "  ⌄");
-        date.setStyle("-fx-background-color: white; -fx-background-radius: 99; -fx-padding: 8 14;"
-                + "-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #111827;");
+        date.setStyle("-fx-background-color: " + Tema.PANEL_DALAM + "; -fx-background-radius: 99; -fx-padding: 8 14;"
+                + "-fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #FFFFFF;");
 
         TextField search = new TextField();
         search.setPromptText("Cari…");
         search.setPrefWidth(220);
-        search.setStyle("-fx-background-color: white; -fx-background-radius: 99; -fx-padding: 8 16;");
+        search.setStyle("-fx-background-color: " + Tema.PANEL_DALAM + "; -fx-background-radius: 99;"
+                + "-fx-padding: 8 16; -fx-text-fill: #FFFFFF; -fx-prompt-text-fill: #C5C9D0;");
 
         Region grow = new Region();
         HBox.setHgrow(grow, Priority.ALWAYS);
@@ -256,21 +258,21 @@ public class Main extends Application {
         HBox bar = new HBox(14, user, date, grow, search, chat, bell);
         bar.setAlignment(Pos.CENTER_LEFT);
         bar.setPadding(new Insets(10, 16, 10, 16));
-        bar.setStyle("-fx-background-color: #E3E6E8; -fx-background-radius: 22;");
+        bar.setStyle("-fx-background-color: " + Tema.PANEL + "; -fx-background-radius: 22;");
         return bar;
     }
 
     private StackPane iconButton(String svg, Label badge) {
         SVGPath p = new SVGPath();
         p.setContent(svg);
-        p.setFill(Color.web("#111827"));
+        p.setFill(Color.web("#FFFFFF"));
         p.setScaleX(0.7);
         p.setScaleY(0.7);
         StackPane s = new StackPane(p);
         s.setPrefSize(36, 36);
         s.setMinSize(36, 36);
         s.setMaxSize(36, 36);
-        s.setStyle("-fx-background-color: white; -fx-background-radius: 99; -fx-cursor: hand;");
+        s.setStyle("-fx-background-color: " + Tema.PANEL_DALAM + "; -fx-background-radius: 99; -fx-cursor: hand;");
         if (badge != null) {
             badge.setStyle("-fx-background-color: #F97316; -fx-text-fill: white; -fx-font-size: 9px;"
                     + "-fx-font-weight: bold; -fx-background-radius: 99; -fx-padding: 1 5;");
@@ -309,13 +311,13 @@ public class Main extends Application {
 
     private VBox deadlineBox() {
         Label title = new Label("Deadline Terdekat");
-        title.setStyle("-fx-text-fill: #111827; -fx-font-size: 16px; -fx-font-weight: bold;");
+        title.setStyle("-fx-text-fill: #FFFFFF; -fx-font-size: 16px; -fx-font-weight: bold;");
         VBox box = new VBox(10, title);
 
         List<Praktikum> items = belumSelesai().stream().limit(5).collect(Collectors.toList());
         if (items.isEmpty()) {
             Label none = new Label("Tidak ada deadline terdekat.");
-            none.setStyle("-fx-text-fill: #9A9CA5;");
+            none.setStyle("-fx-text-fill: #C5C9D0;");
             box.getChildren().add(none);
         }
         for (Praktikum p : items) {
@@ -327,9 +329,9 @@ public class Main extends Application {
             boolean mendesak = d <= 1;
 
             Label n = new Label(p.getNamaPraktikum());
-            n.setStyle("-fx-text-fill: #111827; -fx-font-size: 13px; -fx-font-weight: bold;");
+            n.setStyle("-fx-text-fill: #FFFFFF; -fx-font-size: 13px; -fx-font-weight: bold;");
             Label m = new Label(p.getMataKuliah() + " · " + p.getTanggal().format(FMT));
-            m.setStyle("-fx-text-fill: #9A9CA5; -fx-font-size: 11px;");
+            m.setStyle("-fx-text-fill: #C5C9D0; -fx-font-size: 11px;");
             Label t = new Label(teks.toUpperCase());
             t.setStyle("-fx-background-color: " + (mendesak ? "#FFE9E9" : "#E8EEFF") + ";"
                     + "-fx-text-fill: " + (mendesak ? "#D32F2F" : "#2563EB") + ";"
@@ -340,7 +342,7 @@ public class Main extends Application {
             HBox row = new HBox(10, new VBox(1, n, m), sp, t);
             row.setAlignment(Pos.CENTER_LEFT);
             row.setPadding(new Insets(10, 12, 10, 12));
-            row.setStyle("-fx-background-color: #F6F7F9; -fx-background-radius: 14;");
+            row.setStyle("-fx-background-color: #5F646C; -fx-background-radius: 14;");
             box.getChildren().add(row);
         }
 
@@ -348,7 +350,7 @@ public class Main extends Application {
         box.setPrefWidth(320);
         box.setMinWidth(320);
         box.setMaxWidth(320);
-        box.setStyle("-fx-background-color: white; -fx-background-radius: 20;"
+        box.setStyle("-fx-background-color: #51565D; -fx-background-radius: 20;"
                 + "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.25), 20, 0.1, 0, 6);");
         return box;
     }

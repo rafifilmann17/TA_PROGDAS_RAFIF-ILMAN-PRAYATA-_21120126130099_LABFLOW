@@ -27,9 +27,9 @@ public class DmView extends VBox {
     private static final DateTimeFormatter JAM = DateTimeFormatter.ofPattern("HH.mm");
 
     // kolom cari & tulis pesan: latar putih + tulisan gelap supaya jelas terbaca
-    private static final String GAYA_INPUT = "-fx-background-color: white; -fx-border-color: #D1D5DB;"
+    private static final String GAYA_INPUT = "-fx-background-color: #5F646C; -fx-border-color: #7A8089;"
             + "-fx-border-radius: 16; -fx-background-radius: 16; -fx-padding: 9 14;"
-            + "-fx-text-fill: #111827; -fx-prompt-text-fill: #9A9CA5;";
+            + "-fx-text-fill: #FFFFFF; -fx-prompt-text-fill: #C5C9D0;";
 
     private final Inbox inbox;
     private final Runnable onChange;                  // dipanggil saat angka belum dibaca berubah
@@ -45,7 +45,7 @@ public class DmView extends VBox {
     public DmView(Inbox inbox, Runnable onChange) {
         this.inbox = inbox;
         this.onChange = onChange;
-        Ui.init(this, "Direct Message", "Kirim pesan langsung ke dosen dan asisten praktikum.");
+        Ui.init(this, "DM", "Kirim pesan langsung ke dosen dan asisten praktikum.");
 
         // kiri: pencarian + daftar kontak
         cari.setPromptText("Cari kontak…");
@@ -94,7 +94,7 @@ public class DmView extends VBox {
         }
         if (daftarKontak.getChildren().isEmpty()) {
             Label none = new Label("Kontak tidak ditemukan.");
-            none.setStyle("-fx-text-fill: #9A9CA5;");
+            none.setStyle("-fx-text-fill: #C5C9D0;");
             daftarKontak.getChildren().add(none);
         }
     }
@@ -105,10 +105,10 @@ public class DmView extends VBox {
         Inbox.Chat terakhir = r.isEmpty() ? null : r.get(r.size() - 1);
         Label pv = new Label(terakhir == null ? "Mulai percakapan"
                 : (terakhir.saya ? "Kamu: " : "") + singkat(terakhir.isi));
-        pv.setStyle("-fx-text-fill: #9A9CA5; -fx-font-size: 11px;");
+        pv.setStyle("-fx-text-fill: #C5C9D0; -fx-font-size: 11px;");
 
         Label nama = new Label(k.nama());
-        nama.setStyle("-fx-text-fill: #111827; -fx-font-size: 12px; -fx-font-weight: bold;");
+        nama.setStyle("-fx-text-fill: #FFFFFF; -fx-font-size: 12px; -fx-font-weight: bold;");
         Region sp = new Region();
         HBox.setHgrow(sp, Priority.ALWAYS);
         HBox row = new HBox(10, avatar(k.nama(), warna), new VBox(1, new HBox(6, nama, peran(k.peran(), warna)), pv), sp);
@@ -123,7 +123,7 @@ public class DmView extends VBox {
         boolean aktif = dipilih != null && dipilih.nama().equals(k.nama());
         row.setAlignment(Pos.CENTER_LEFT);
         row.setPadding(new Insets(10, 12, 10, 12));
-        row.setStyle("-fx-background-color: " + (aktif ? "#EEF3FF" : "#F6F7F9") + "; -fx-background-radius: 14;"
+        row.setStyle("-fx-background-color: " + (aktif ? "#6B7179" : "#5F646C") + "; -fx-background-radius: 14;"
                 + "-fx-border-radius: 14; -fx-border-width: 2; -fx-cursor: hand; -fx-border-color: "
                 + (aktif ? "#2563EB" : "transparent") + ";");
         row.setOnMouseClicked(e -> pilih(k));
@@ -146,7 +146,7 @@ public class DmView extends VBox {
         kanan.getChildren().clear();
         if (dipilih == null) {
             Label l = new Label("Pilih kontak di kiri untuk mulai mengirim pesan.");
-            l.setStyle("-fx-text-fill: #9A9CA5;");
+            l.setStyle("-fx-text-fill: #C5C9D0;");
             kanan.setAlignment(Pos.CENTER);
             kanan.getChildren().add(l);
             return;
@@ -154,7 +154,7 @@ public class DmView extends VBox {
         kanan.setAlignment(Pos.TOP_LEFT);
         String warna = warna(dipilih.peran());
         Label nama = new Label(dipilih.nama());
-        nama.setStyle("-fx-text-fill: #111827; -fx-font-size: 15px; -fx-font-weight: bold;");
+        nama.setStyle("-fx-text-fill: #FFFFFF; -fx-font-size: 15px; -fx-font-weight: bold;");
         HBox header = new HBox(10, avatar(dipilih.nama(), warna),
                 new VBox(1, nama, peran(dipilih.peran(), warna)));
         header.setAlignment(Pos.CENTER_LEFT);
@@ -167,7 +167,7 @@ public class DmView extends VBox {
         List<Inbox.Chat> r = inbox.riwayat(dipilih.nama());
         if (r.isEmpty()) {
             Label kosong = new Label("Belum ada percakapan. Mulai dengan menyapa.");
-            kosong.setStyle("-fx-text-fill: #9A9CA5;");
+            kosong.setStyle("-fx-text-fill: #C5C9D0;");
             bubbles.getChildren().add(kosong);
         }
         for (Inbox.Chat c : r) bubbles.getChildren().add(gelembung(c));
@@ -188,10 +188,10 @@ public class DmView extends VBox {
         Label teks = new Label(c.isi);
         teks.setWrapText(true);
         teks.setMaxWidth(360);
-        teks.setStyle("-fx-background-color: " + (c.saya ? "#2563EB" : "#F1F2F4") + "; -fx-text-fill: "
-                + (c.saya ? "white" : "#111827") + "; -fx-background-radius: 14; -fx-padding: 8 12;");
+        teks.setStyle("-fx-background-color: " + (c.saya ? "#2563EB" : "#5F646C") + "; -fx-text-fill: "
+                + (c.saya ? "white" : "#FFFFFF") + "; -fx-background-radius: 14; -fx-padding: 8 12;");
         Label jam = new Label(c.waktu.format(JAM));
-        jam.setStyle("-fx-text-fill: #9A9CA5; -fx-font-size: 9px;");
+        jam.setStyle("-fx-text-fill: #C5C9D0; -fx-font-size: 9px;");
         Pos pos = c.saya ? Pos.CENTER_RIGHT : Pos.CENTER_LEFT;
         VBox v = new VBox(2, teks, jam);
         v.setAlignment(pos);
@@ -212,13 +212,13 @@ public class DmView extends VBox {
     /** Popup "DM Terbaru": percakapan terbaru di atas. Klik salah satu -> onPilih. */
     public VBox panelTerbaru(Consumer<Inbox.Kontak> onPilih, Runnable onLihatSemua) {
         Label title = new Label("DM Terbaru");
-        title.setStyle("-fx-text-fill: #111827; -fx-font-size: 16px; -fx-font-weight: bold;");
+        title.setStyle("-fx-text-fill: #FFFFFF; -fx-font-size: 16px; -fx-font-weight: bold;");
         VBox box = new VBox(10, title);
 
         List<Inbox.Kontak> terbaru = inbox.terbaru(5);
         if (terbaru.isEmpty()) {
             Label none = new Label("Belum ada pesan.");
-            none.setStyle("-fx-text-fill: #9A9CA5;");
+            none.setStyle("-fx-text-fill: #C5C9D0;");
             box.getChildren().add(none);
         }
         for (Inbox.Kontak k : terbaru) {
@@ -228,12 +228,12 @@ public class DmView extends VBox {
             int n = inbox.belumDibaca(k.nama());
 
             Label nama = new Label(k.nama());
-            nama.setStyle("-fx-text-fill: #111827; -fx-font-size: 12px; -fx-font-weight: bold;");
+            nama.setStyle("-fx-text-fill: #FFFFFF; -fx-font-size: 12px; -fx-font-weight: bold;");
             Label pv = new Label((c.saya ? "Kamu: " : "") + singkat(c.isi));
-            pv.setStyle("-fx-text-fill: " + (n > 0 ? "#111827" : "#9A9CA5") + "; -fx-font-size: 11px;"
+            pv.setStyle("-fx-text-fill: " + (n > 0 ? "#FFFFFF" : "#C5C9D0") + "; -fx-font-size: 11px;"
                     + (n > 0 ? " -fx-font-weight: bold;" : ""));
             Label waktu = new Label(kapan(c.waktu));
-            waktu.setStyle("-fx-text-fill: #9A9CA5; -fx-font-size: 10px;");
+            waktu.setStyle("-fx-text-fill: #C5C9D0; -fx-font-size: 10px;");
             VBox kananBox = new VBox(4, waktu);
             kananBox.setAlignment(Pos.TOP_RIGHT);
             if (n > 0) {
@@ -249,7 +249,7 @@ public class DmView extends VBox {
                     new VBox(1, new HBox(6, nama, peran(k.peran(), warna)), pv), sp, kananBox);
             row.setAlignment(Pos.CENTER_LEFT);
             row.setPadding(new Insets(10, 12, 10, 12));
-            row.setStyle("-fx-background-color: " + (n > 0 ? "#EEF3FF" : "#F6F7F9")
+            row.setStyle("-fx-background-color: " + (n > 0 ? "#6B7179" : "#5F646C")
                     + "; -fx-background-radius: 14; -fx-cursor: hand;");
             row.setOnMouseClicked(e -> onPilih.accept(k));
             box.getChildren().add(row);
@@ -264,7 +264,7 @@ public class DmView extends VBox {
         box.setPrefWidth(340);
         box.setMinWidth(340);
         box.setMaxWidth(340);
-        box.setStyle("-fx-background-color: white; -fx-background-radius: 20;"
+        box.setStyle("-fx-background-color: #51565D; -fx-background-radius: 20;"
                 + "-fx-effect: dropshadow(gaussian, rgba(0,0,0,0.25), 20, 0.1, 0, 6);");
         return box;
     }

@@ -42,9 +42,9 @@ public class CatatanView extends VBox {
     private static final long MAKS = 25L * 1024 * 1024;     // 25 MB per file
     private static final DateTimeFormatter FMT =
             DateTimeFormatter.ofPattern("d MMM yyyy, HH.mm", Locale.forLanguageTag("id-ID"));
-    private static final String ZONA_OFF = "-fx-background-color: #F6F8FD; -fx-background-radius: 18;"
-            + "-fx-border-color: #B6C2D9; -fx-border-style: dashed; -fx-border-width: 2; -fx-border-radius: 18;";
-    private static final String ZONA_ON = "-fx-background-color: #EAF0FF; -fx-background-radius: 18;"
+    private static final String ZONA_OFF = "-fx-background-color: #5F646C; -fx-background-radius: 18;"
+            + "-fx-border-color: #9AA1AB; -fx-border-style: dashed; -fx-border-width: 2; -fx-border-radius: 18;";
+    private static final String ZONA_ON = "-fx-background-color: #6B7179; -fx-background-radius: 18;"
             + "-fx-border-color: #2563EB; -fx-border-style: dashed; -fx-border-width: 2; -fx-border-radius: 18;";
 
     private final HostServices host;
@@ -58,10 +58,10 @@ public class CatatanView extends VBox {
         Label ikon = new Label("↑");
         ikon.setStyle("-fx-text-fill: #2563EB; -fx-font-size: 28px; -fx-font-weight: bold;");
         Label teks = new Label("Tarik file ke sini, atau");
-        teks.setStyle("-fx-text-fill: #111827;");
+        teks.setStyle("-fx-text-fill: #FFFFFF;");
         Button pilih = Ui.primary("Pilih File");
         Label info = new Label("Word, PDF, PowerPoint, Excel, teks, atau gambar · maks. 25 MB per file");
-        info.setStyle("-fx-text-fill: #9A9CA5; -fx-font-size: 11px;");
+        info.setStyle("-fx-text-fill: #C5C9D0; -fx-font-size: 11px;");
         VBox zona = new VBox(8, ikon, teks, pilih, info);
         zona.setAlignment(Pos.CENTER);
         zona.setPadding(new Insets(26));
@@ -91,7 +91,7 @@ public class CatatanView extends VBox {
             e.consume();
         });
 
-        judulDaftar.setStyle("-fx-text-fill: #111827; -fx-font-size: 16px; -fx-font-weight: bold;");
+        judulDaftar.setStyle("-fx-text-fill: #FFFFFF; -fx-font-size: 16px; -fx-font-weight: bold;");
         VBox kartuDaftar = Ui.card(judulDaftar, daftarFile);
         ScrollPane scroll = new ScrollPane(kartuDaftar);
         scroll.setFitToWidth(true);
@@ -151,7 +151,7 @@ public class CatatanView extends VBox {
         judulDaftar.setText("File Tersimpan (" + files.size() + ")");
         if (files.isEmpty()) {
             Label kosong = new Label("Belum ada file. Unggah catatan Word kamu di atas.");
-            kosong.setStyle("-fx-text-fill: #9A9CA5;");
+            kosong.setStyle("-fx-text-fill: #C5C9D0;");
             daftarFile.getChildren().add(kosong);
         }
         for (Path p : files) daftarFile.getChildren().add(baris(p));
@@ -165,7 +165,7 @@ public class CatatanView extends VBox {
             case "pdf" -> new String[]{"#DC2626", "#FFE9E9"};
             case "xls", "xlsx" -> new String[]{"#16A34A", "#E7F6EE"};
             case "ppt", "pptx" -> new String[]{"#EA580C", "#FDF0E0"};
-            default -> new String[]{"#6B7280", "#F1F2F4"};
+            default -> new String[]{"#E5E7EB", "#6B7179"};
         };
         Label badge = new Label(ext.isEmpty() ? "FILE" : ext.toUpperCase());
         badge.setAlignment(Pos.CENTER);
@@ -174,10 +174,10 @@ public class CatatanView extends VBox {
                 + "-fx-min-width: 54; -fx-min-height: 38;");
 
         Label judul = new Label(nama);
-        judul.setStyle("-fx-text-fill: #111827; -fx-font-size: 13px; -fx-font-weight: bold;");
+        judul.setStyle("-fx-text-fill: #FFFFFF; -fx-font-size: 13px; -fx-font-weight: bold;");
         Label detail = new Label(ukuran(p) + " · diunggah "
                 + LocalDateTime.ofInstant(waktu(p).toInstant(), ZoneId.systemDefault()).format(FMT));
-        detail.setStyle("-fx-text-fill: #9A9CA5; -fx-font-size: 11px;");
+        detail.setStyle("-fx-text-fill: #C5C9D0; -fx-font-size: 11px;");
 
         Button buka = Ui.soft("Buka");
         buka.setOnAction(e -> host.showDocument(p.toUri().toString()));
@@ -202,7 +202,7 @@ public class CatatanView extends VBox {
         HBox row = new HBox(12, badge, new VBox(2, judul, detail), sp, buka, hapus);
         row.setAlignment(Pos.CENTER_LEFT);
         row.setPadding(new Insets(10, 14, 10, 14));
-        row.setStyle("-fx-background-color: #F6F7F9; -fx-background-radius: 14;");
+        row.setStyle("-fx-background-color: #5F646C; -fx-background-radius: 14;");
         return row;
     }
 

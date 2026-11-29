@@ -32,10 +32,11 @@ import java.util.stream.Collectors;
  */
 public class OverviewView extends VBox {
 
-    private static final String INK = "#111827";
-    private static final String MUTED = "#9A9CA5";
+    private static final String INK = "#FFFFFF";
+    private static final String MUTED = "#C5C9D0";
     private static final String BLUE = "#2563EB";
-    private static final String CARD = Ui.CARD;
+    private static final String BIRU_TERANG = "#60A5FA";   // biru untuk tulisan/bar di atas abu-abu
+    private static final String CARD = "-fx-background-color: " + Tema.PANEL + "; -fx-background-radius: 22;";
     private static final Locale ID = Locale.forLanguageTag("id-ID");
     private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("d MMM yyyy", ID);
 
@@ -54,7 +55,7 @@ public class OverviewView extends VBox {
     private void refresh() {
         VBox head = new VBox(2,
                 text("Overview", 26, true, INK),
-                text("Pantau aktivitas dan progres praktikum kamu.", 13, false, MUTED));
+                text("Pantau aktivitas dan progres praktikum kamu.", 13, false, INK));
 
         List<Praktikum> belum = daftar.stream()
                 .filter(p -> p.getTanggal() != null && !"Selesai".equals(p.getStatus()))
@@ -150,7 +151,7 @@ public class OverviewView extends VBox {
     /** Judul = mata kuliah, subjudul = nama praktikum, persen = tahap checklist x 25%. */
     private VBox progressItem(Praktikum p) {
         int pct = tahap.applyAsInt(p) * 25;
-        String warna = pct == 100 ? "#16A34A" : BLUE;
+        String warna = pct == 100 ? "#4ADE80" : BIRU_TERANG;
         HBox top = new HBox(text(p.getMataKuliah(), 13, true, INK), spacer(), text(pct + "%", 12, true, warna));
         ProgressBar bar = new ProgressBar(pct / 100.0);
         bar.setMaxWidth(Double.MAX_VALUE);
@@ -173,7 +174,7 @@ public class OverviewView extends VBox {
         HBox r = new HBox(14, nodes);
         r.setAlignment(Pos.CENTER_LEFT);
         r.setPadding(new Insets(12, 14, 12, 14));
-        r.setStyle("-fx-background-color: #F6F7F9; -fx-background-radius: 14;");
+        r.setStyle("-fx-background-color: " + Tema.PANEL_DALAM + "; -fx-background-radius: 14;");
         return r;
     }
 

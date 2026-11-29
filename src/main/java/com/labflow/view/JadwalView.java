@@ -57,7 +57,7 @@ public class JadwalView extends VBox {
         hariIni.setOnAction(e -> { bulan = YearMonth.now(); gambar(); });
         tambah.setOnAction(e -> bukaDialog(null, LocalDate.now().getDayOfWeek()));
 
-        namaBulan.setStyle("-fx-text-fill: #111827; -fx-font-size: 16px; -fx-font-weight: bold;");
+        namaBulan.setStyle("-fx-text-fill: #FFFFFF; -fx-font-size: 16px; -fx-font-weight: bold;");
         namaBulan.setMinWidth(160);
         namaBulan.setAlignment(Pos.CENTER);
         Region sp = new Region();
@@ -72,7 +72,7 @@ public class JadwalView extends VBox {
         sisi.setMinWidth(28);
         sisi.setPrefWidth(28);
         sisi.setMaxWidth(28);
-        sisi.setStyle("-fx-background-color: #2563EB;");
+        sisi.setStyle("-fx-background-color: #6B7179;");
 
         grid.setHgap(1);
         grid.setVgap(1);
@@ -90,7 +90,7 @@ public class JadwalView extends VBox {
         area.setPrefRowCount(3);
         area.textProperty().addListener((o, a, b) -> catatan.put(bulan, b));
         Label judulCatatan = new Label("CATATAN");
-        judulCatatan.setStyle("-fx-text-fill: #9A9CA5; -fx-font-size: 11px; -fx-font-weight: bold;");
+        judulCatatan.setStyle("-fx-text-fill: #C5C9D0; -fx-font-size: 11px; -fx-font-weight: bold;");
 
         ScrollPane scroll = new ScrollPane(new VBox(14, kalender, Ui.card(judulCatatan, area)));
         scroll.setFitToWidth(true);
@@ -123,7 +123,7 @@ public class JadwalView extends VBox {
             h.setMaxWidth(Double.MAX_VALUE);
             h.setMaxHeight(Double.MAX_VALUE);
             h.setAlignment(Pos.CENTER);
-            h.setStyle("-fx-background-color: #2563EB; -fx-text-fill: white;"
+            h.setStyle("-fx-background-color: #6B7179; -fx-text-fill: white;"
                     + "-fx-font-size: 10px; -fx-font-weight: bold;");
             grid.add(h, c, 0);
         }

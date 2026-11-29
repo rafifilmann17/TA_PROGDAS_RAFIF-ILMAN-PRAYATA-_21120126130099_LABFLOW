@@ -55,7 +55,7 @@ public class PraktikumView extends VBox {
 
     private VBox buildList() {
         search.setPromptText("Cari praktikum…");
-        search.setStyle("-fx-background-color: white; -fx-background-radius: 99; -fx-padding: 10 16;");
+        search.setStyle("-fx-background-color: #5F646C; -fx-background-radius: 99; -fx-padding: 10 16;");
         search.textProperty().addListener((o, a, b) -> refreshList());
         HBox.setHgrow(search, Priority.ALWAYS);
 
@@ -86,14 +86,14 @@ public class PraktikumView extends VBox {
         }
         if (list.getChildren().isEmpty()) {
             Label empty = new Label("Belum ada data praktikum.");
-            empty.setStyle("-fx-text-fill: #9A9CA5; -fx-padding: 20;");
+            empty.setStyle("-fx-text-fill: #C5C9D0; -fx-padding: 20;");
             list.getChildren().add(empty);
         }
     }
 
     private VBox card(Praktikum p) {
         Label name = new Label(p.getNamaPraktikum());
-        name.setStyle("-fx-text-fill: #111827; -fx-font-size: 18px; -fx-font-weight: bold;");
+        name.setStyle("-fx-text-fill: #FFFFFF; -fx-font-size: 18px; -fx-font-weight: bold;");
         HBox top = new HBox(8, new VBox(0, small("Praktikum"), name), spacer(), badge(p.getStatus()));
         top.setAlignment(Pos.CENTER_LEFT);
 
@@ -101,11 +101,11 @@ public class PraktikumView extends VBox {
         tgl.setAlignment(Pos.CENTER_RIGHT);
         HBox detail = new HBox(new VBox(2, small("Mata Kuliah"), value(p.getMataKuliah())), spacer(), tgl);
         detail.setPadding(new Insets(10, 12, 10, 12));
-        detail.setStyle("-fx-background-color: #F6F7F9; -fx-background-radius: 14;");
+        detail.setStyle("-fx-background-color: #5F646C; -fx-background-radius: 14;");
 
         VBox c = new VBox(10, top, detail);
         c.setPadding(new Insets(14));
-        c.setStyle("-fx-background-color: white; -fx-background-radius: 20; -fx-border-radius: 20;"
+        c.setStyle("-fx-background-color: #51565D; -fx-background-radius: 20; -fx-border-radius: 20;"
                 + "-fx-border-width: 2; -fx-cursor: hand; -fx-border-color: "
                 + (p == selected ? "#2563EB" : "transparent") + ";");
         c.setOnMouseClicked(e -> select(p));       // klik kartu -> isi form untuk edit
@@ -145,14 +145,14 @@ public class PraktikumView extends VBox {
         HBox.setHgrow(tambah, Priority.ALWAYS);
         Button edit = Ui.soft("Edit");
         Button hapus = Ui.danger("Hapus");
-        Button reset = Ui.btn("Reset", "#F1F5F9", "#475569");
+        Button reset = Ui.btn("Reset", "#6B7179", "#FFFFFF");
         tambah.setOnAction(e -> tambahPraktikum());
         edit.setOnAction(e -> editPraktikum());
         hapus.setOnAction(e -> hapusPraktikum());
         reset.setOnAction(e -> resetForm());
 
         Label title = new Label("Form Praktikum");
-        title.setStyle("-fx-text-fill: #111827; -fx-font-size: 18px; -fx-font-weight: bold;");
+        title.setStyle("-fx-text-fill: #FFFFFF; -fx-font-size: 18px; -fx-font-weight: bold;");
         VBox head = new VBox(2, title, small("Pilih kartu di kiri untuk mengedit atau menghapus."));
 
         VBox form = Ui.card(head, g, new HBox(8, tambah, edit, hapus, reset));
@@ -167,7 +167,7 @@ public class PraktikumView extends VBox {
         in.setStyle("-fx-background-color: transparent; -fx-padding: 0;");
         VBox b = new VBox(2, small(label), in);
         b.setPadding(new Insets(8, 14, 8, 14));
-        b.setStyle("-fx-background-color: #F3F4F6; -fx-background-radius: 16;");
+        b.setStyle("-fx-background-color: #5F646C; -fx-background-radius: 16;");
         return b;
     }
 
@@ -248,13 +248,13 @@ public class PraktikumView extends VBox {
 
     private static Label small(String s) {
         Label l = new Label(s);
-        l.setStyle("-fx-text-fill: #9A9CA5; -fx-font-size: 10px;");
+        l.setStyle("-fx-text-fill: #C5C9D0; -fx-font-size: 10px;");
         return l;
     }
 
     private static Label value(String s) {
         Label l = new Label(s);
-        l.setStyle("-fx-text-fill: #111827; -fx-font-size: 12px; -fx-font-weight: bold;");
+        l.setStyle("-fx-text-fill: #FFFFFF; -fx-font-size: 12px; -fx-font-weight: bold;");
         return l;
     }
 
@@ -268,7 +268,7 @@ public class PraktikumView extends VBox {
         String bg, fg;
         if ("Selesai".equals(status))       { bg = "#E7F6EE"; fg = "#16A34A"; }
         else if ("Berjalan".equals(status)) { bg = "#E8EEFF"; fg = "#2563EB"; }
-        else                                { bg = "#F1F2F4"; fg = "#6B7280"; }
+        else                                { bg = "#6B7179"; fg = "#E5E7EB"; }
         Label l = new Label(status == null ? "" : status.toUpperCase());
         l.setStyle("-fx-background-color: " + bg + "; -fx-text-fill: " + fg + ";"
                 + "-fx-font-size: 10px; -fx-font-weight: bold; -fx-background-radius: 99; -fx-padding: 5 12;");

@@ -62,13 +62,13 @@ public class PengirimanView extends VBox {
         Ui.init(this, judul, "Kirim " + judul.toLowerCase() + " ke asisten, lalu pantau revisi dan persetujuannya.");
 
         Label hint = new Label("Mode simulasi:");
-        hint.setStyle("-fx-text-fill: #9A9CA5; -fx-font-size: 12px;");
+        hint.setStyle("-fx-text-fill: #C5C9D0; -fx-font-size: 12px;");
         HBox mode = new HBox(8, hint, pilihanMode);
         mode.setAlignment(Pos.CENTER_LEFT);
         gambarMode();
 
         Label judulKiri = new Label("Praktikum");
-        judulKiri.setStyle("-fx-text-fill: #111827; -fx-font-size: 16px; -fx-font-weight: bold;");
+        judulKiri.setStyle("-fx-text-fill: #FFFFFF; -fx-font-size: 16px; -fx-font-weight: bold;");
         ScrollPane sp = new ScrollPane(daftarPraktikum);
         sp.setFitToWidth(true);
         VBox.setVgrow(sp, Priority.ALWAYS);
@@ -101,8 +101,8 @@ public class PengirimanView extends VBox {
     private Button chipMode(String teks, boolean asisten) {
         boolean aktif = modeAsisten == asisten;
         Button b = new Button(teks);
-        b.setStyle("-fx-background-color: " + (aktif ? "#2563EB" : "#F1F2F4") + "; -fx-text-fill: "
-                + (aktif ? "white" : "#475569") + "; -fx-background-radius: 99; -fx-padding: 6 14;"
+        b.setStyle("-fx-background-color: " + (aktif ? "#2563EB" : "#5F646C") + "; -fx-text-fill: "
+                + (aktif ? "white" : "#E5E7EB") + "; -fx-background-radius: 99; -fx-padding: 6 14;"
                 + "-fx-font-size: 11px; -fx-font-weight: bold; -fx-cursor: hand;");
         b.setOnAction(e -> { modeAsisten = asisten; gambarMode(); gambarDetail(); });
         return b;
@@ -114,19 +114,19 @@ public class PengirimanView extends VBox {
         daftarPraktikum.getChildren().clear();
         if (daftar.isEmpty()) {
             Label none = new Label("Belum ada praktikum. Tambahkan di menu Praktikum.");
-            none.setStyle("-fx-text-fill: #9A9CA5;");
+            none.setStyle("-fx-text-fill: #C5C9D0;");
             none.setWrapText(true);
             daftarPraktikum.getChildren().add(none);
         }
         for (Praktikum p : daftar) {
             Label nama = new Label(p.getNamaPraktikum());
-            nama.setStyle("-fx-text-fill: #111827; -fx-font-size: 13px; -fx-font-weight: bold;");
+            nama.setStyle("-fx-text-fill: #FFFFFF; -fx-font-size: 13px; -fx-font-weight: bold;");
             Label mk = new Label(p.getMataKuliah());
-            mk.setStyle("-fx-text-fill: #9A9CA5; -fx-font-size: 11px;");
+            mk.setStyle("-fx-text-fill: #C5C9D0; -fx-font-size: 11px;");
             HBox row = new HBox(8, new VBox(1, nama, mk), spacer(), pill(store.status(p)));
             row.setAlignment(Pos.CENTER_LEFT);
             row.setPadding(new Insets(10, 12, 10, 12));
-            row.setStyle("-fx-background-color: " + (p == dipilih ? "#EEF3FF" : "#F6F7F9") + ";"
+            row.setStyle("-fx-background-color: " + (p == dipilih ? "#6B7179" : "#5F646C") + ";"
                     + "-fx-background-radius: 14; -fx-border-radius: 14; -fx-border-width: 2; -fx-cursor: hand;"
                     + "-fx-border-color: " + (p == dipilih ? "#2563EB" : "transparent") + ";");
             row.setOnMouseClicked(e -> { dipilih = p; segarkan(); });
@@ -140,7 +140,7 @@ public class PengirimanView extends VBox {
         detail.getChildren().clear();
         if (dipilih == null) {
             Label l = new Label("Pilih praktikum di kiri untuk mengirim atau melihat " + judul.toLowerCase() + ".");
-            l.setStyle("-fx-text-fill: #9A9CA5;");
+            l.setStyle("-fx-text-fill: #C5C9D0;");
             detail.setAlignment(Pos.CENTER);
             detail.getChildren().add(l);
             return;
@@ -150,9 +150,9 @@ public class PengirimanView extends VBox {
         Status st = store.status(p);
 
         Label nama = new Label(p.getNamaPraktikum());
-        nama.setStyle("-fx-text-fill: #111827; -fx-font-size: 16px; -fx-font-weight: bold;");
+        nama.setStyle("-fx-text-fill: #FFFFFF; -fx-font-size: 16px; -fx-font-weight: bold;");
         Label mk = new Label(p.getMataKuliah());
-        mk.setStyle("-fx-text-fill: #9A9CA5; -fx-font-size: 11px;");
+        mk.setStyle("-fx-text-fill: #C5C9D0; -fx-font-size: 11px;");
         HBox header = new HBox(10, new VBox(1, nama, mk), spacer(), pill(st));
         header.setAlignment(Pos.CENTER_LEFT);
 
@@ -161,7 +161,7 @@ public class PengirimanView extends VBox {
         List<Kejadian> riwayat = store.riwayat(p);
         if (riwayat.isEmpty()) {
             Label kosong = new Label("Belum ada " + judul.toLowerCase() + " yang dikirim.");
-            kosong.setStyle("-fx-text-fill: #9A9CA5;");
+            kosong.setStyle("-fx-text-fill: #C5C9D0;");
             alur.getChildren().add(kosong);
         }
         for (Kejadian k : riwayat) alur.getChildren().add(kejadian(k));
@@ -225,7 +225,7 @@ public class PengirimanView extends VBox {
         String kecil = judul.toLowerCase();
         VBox box = new VBox(10);
         box.setPadding(new Insets(14));
-        box.setStyle("-fx-background-color: #F6F7F9; -fx-background-radius: 16;");
+        box.setStyle("-fx-background-color: #5F646C; -fx-background-radius: 16;");
 
         if (!modeAsisten) {
             switch (st) {
@@ -322,7 +322,7 @@ public class PengirimanView extends VBox {
 
     private static Label pill(Status st) {
         String[] t = switch (st) {
-            case BELUM -> new String[]{"BELUM DIKIRIM", "#F1F2F4", "#6B7280"};
+            case BELUM -> new String[]{"BELUM DIKIRIM", "#6B7179", "#E5E7EB"};
             case MENUNGGU -> new String[]{"MENUNGGU REVIEW", "#E8EEFF", "#2563EB"};
             case REVISI -> new String[]{"PERLU REVISI", "#FDF0E0", "#EA580C"};
             case ACC -> new String[]{"DISETUJUI", "#E7F6EE", "#16A34A"};
@@ -336,7 +336,7 @@ public class PengirimanView extends VBox {
     private static Label info(String teks) {
         Label l = new Label(teks);
         l.setWrapText(true);
-        l.setStyle("-fx-text-fill: #475569; -fx-font-size: 12px;");
+        l.setStyle("-fx-text-fill: #E5E7EB; -fx-font-size: 12px;");
         return l;
     }
 

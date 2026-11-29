@@ -41,3 +41,10 @@
 .check-box { -fx-text-fill: #111827; }
 
 .text-input { -fx-text-fill: #111827; -fx-prompt-text-fill: #9A9CA5; }
+
+/* halaman bertema gelap (kelas ini dipasang oleh Ui.init): input dan centang bertulisan putih */
+.text-input.tema-gelap, .tema-gelap .text-input { -fx-text-fill: #FFFFFF; -fx-prompt-text-fill: #C5C9D0; }
+.tema-gelap .text-area .content { -fx-background-color: #5F646C; -fx-background-radius: 16; }
+.tema-gelap .check-box { -fx-text-fill: #FFFFFF; }
+.tema-gelap .combo-box .list-cell { -fx-text-fill: #FFFFFF; }
+.tema-gelap .combo-box .arrow, .tema-gelap .date-picker .arrow { -fx-background-color: #FFFFFF; }

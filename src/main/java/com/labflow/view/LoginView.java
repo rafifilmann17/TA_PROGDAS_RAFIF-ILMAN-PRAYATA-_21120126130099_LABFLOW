@@ -18,7 +18,7 @@ public class LoginView extends StackPane {
     private boolean modeDaftar = false;
 
     public LoginView(Consumer<AkunStore.Akun> onSuccess) {
-        setStyle("-fx-background-color: linear-gradient(to bottom right, #CFE2EC, #A9C0CE);");
+        setStyle("-fx-background-color: " + Tema.LATAR + ";");
 
         Label brand = new Label("◈  LABFLOW");
         brand.setStyle("-fx-text-fill: #111827; -fx-font-size: 16px; -fx-font-weight: bold;");

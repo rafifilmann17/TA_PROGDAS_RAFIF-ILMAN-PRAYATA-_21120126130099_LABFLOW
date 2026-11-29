@@ -39,10 +39,13 @@ public class ChecklistView extends VBox {
     }
 
     // kartu praktikum yang sudah selesai dan dikonfirmasi: latar hijau lembut
-    private static final String SELESAI = Ui.CARD + "-fx-background-color: #F0FDF4;"
-            + "-fx-border-color: #BBF7D0; -fx-border-radius: 22; -fx-border-width: 1.5;";
+    private static final String SELESAI = Ui.CARD + "-fx-background-color: #2F5D45;"
+            + "-fx-border-color: #4ADE80; -fx-border-radius: 22; -fx-border-width: 1.5;";
 
-    private static final String ROW = "-fx-background-color: #F6F7F9; -fx-background-radius: 14;";
+    // kartu praktikum biasa: abu-abu (lebih terang dari latar, lebih gelap dari baris tahapan)
+    private static final String KARTU = "-fx-background-color: " + Tema.PANEL + "; -fx-background-radius: 22;";
+
+    private static final String ROW = "-fx-background-color: #5F646C; -fx-background-radius: 14;";
 
     private final ObservableList<Praktikum> source;
     private final PengirimanStore tugas;                  // alur Tugas Pendahuluan
@@ -117,7 +120,7 @@ public class ChecklistView extends VBox {
         }
         if (source.isEmpty()) {
             Label empty = new Label("Belum ada praktikum. Tambahkan dulu di menu Praktikum.");
-            empty.setStyle("-fx-text-fill: #9A9CA5; -fx-padding: 20;");
+            empty.setStyle("-fx-text-fill: #C5C9D0; -fx-padding: 20;");
             cards.getChildren().add(empty);
         }
     }
@@ -129,19 +132,19 @@ public class ChecklistView extends VBox {
         card.getChildren().clear();
 
         Label name = new Label(p.getNamaPraktikum());
-        name.setStyle("-fx-text-fill: #111827; -fx-font-size: 18px; -fx-font-weight: bold;");
+        name.setStyle("-fx-text-fill: #FFFFFF; -fx-font-size: 18px; -fx-font-weight: bold;");
         Label mk = new Label(p.getMataKuliah());
-        mk.setStyle("-fx-text-fill: #9A9CA5; -fx-font-size: 11px;");
+        mk.setStyle("-fx-text-fill: #FFFFFF; -fx-font-size: 12px; -fx-font-weight: bold;");
 
         int done = s.selesai();
-        String warna = done == 4 ? "#16A34A" : "#2563EB";
+        String warna = done == 4 ? "#4ADE80" : "#60A5FA";
         Label count = new Label(done + "/4");
         count.setStyle("-fx-text-fill: " + warna + "; -fx-font-weight: bold;");
         HBox top = new HBox(8, new VBox(0, name, mk), spacer(), count);
         top.setAlignment(Pos.CENTER_LEFT);
 
         boolean tuntas = s.konfirmasi && done == 4;
-        card.setStyle(tuntas ? SELESAI : Ui.CARD);
+        card.setStyle(tuntas ? SELESAI : KARTU);
         if (tuntas) {                                  // sudah selesai & dikonfirmasi -> tampilan "telah selesai"
             card.getChildren().addAll(top, tampilanSelesai(s, card, p));
             return;
@@ -165,10 +168,10 @@ public class ChecklistView extends VBox {
         ikon.setStyle("-fx-background-color: #16A34A; -fx-background-radius: 99; -fx-text-fill: white;"
                 + "-fx-font-size: 30px; -fx-font-weight: bold; -fx-min-width: 68; -fx-min-height: 68;");
         Label teks = new Label("Praktikum telah selesai");
-        teks.setStyle("-fx-text-fill: #15803D; -fx-font-size: 17px; -fx-font-weight: bold;");
+        teks.setStyle("-fx-text-fill: #86EFAC; -fx-font-size: 17px; -fx-font-weight: bold;");
         Label sub = new Label("Semua tahapan sudah terpenuhi.");
-        sub.setStyle("-fx-text-fill: #6B7280; -fx-font-size: 12px;");
-        Button buka = Ui.btn("Buka Kembali", "#E5E7EB", "#475569");
+        sub.setStyle("-fx-text-fill: #C5C9D0; -fx-font-size: 12px;");
+        Button buka = Ui.btn("Buka Kembali", "#6B7179", "#FFFFFF");
         buka.setOnAction(e -> {
             s.konfirmasi = false;
             s.ditunda = true;                          // jangan langsung ditanya lagi
@@ -189,14 +192,14 @@ public class ChecklistView extends VBox {
             case ACC -> new String[]{"DISETUJUI ASISTEN ✓", "#16A34A", "#DCFCE7"};
             case MENUNGGU -> new String[]{"MENUNGGU REVIEW", "#2563EB", "#E8EEFF"};
             case REVISI -> new String[]{"PERLU REVISI", "#EA580C", "#FDF0E0"};
-            case BELUM -> new String[]{"BELUM DIKIRIM", "#6B7280", "#E5E7EB"};
+            case BELUM -> new String[]{"BELUM DIKIRIM", "#E5E7EB", "#6B7179"};
         };
         Label nama = new Label(judul);
-        nama.setStyle("-fx-text-fill: #111827;");
+        nama.setStyle("-fx-text-fill: #FFFFFF; -fx-font-size: 13px; -fx-font-weight: bold;");
         VBox teks = new VBox(1, nama);
         if (!acc) {
             Label ket = new Label("Kirim lewat menu " + (store == tugas ? "Tugas Pendahuluan" : "Laporan"));
-            ket.setStyle("-fx-text-fill: #9A9CA5; -fx-font-size: 10px;");
+            ket.setStyle("-fx-text-fill: #FFFFFF; -fx-font-size: 11px; -fx-font-weight: bold;");
             teks.getChildren().add(ket);
         }
         Label pill = new Label(t[0]);
@@ -205,15 +208,15 @@ public class ChecklistView extends VBox {
         HBox r = new HBox(10, teks, spacer(), pill);
         r.setAlignment(Pos.CENTER_LEFT);
         r.setPadding(new Insets(10, 14, 10, 14));
-        r.setStyle(acc ? "-fx-background-color: #ECFDF3; -fx-background-radius: 14;" : ROW);
+        r.setStyle(acc ? "-fx-background-color: #3F6B52; -fx-background-radius: 14;" : ROW);
         return r;
     }
 
     private HBox check(String text, boolean on, Consumer<Boolean> set, State s, VBox card, Praktikum p) {
         CheckBox cb = new CheckBox(text);
-        cb.setStyle("-fx-text-fill: #111827;");
+        cb.setStyle("-fx-text-fill: #FFFFFF; -fx-font-size: 13px; -fx-font-weight: bold;");
         cb.setSelected(on);
-        cb.setOpacity(on ? 0.55 : 1);
+        cb.setOpacity(on ? 0.8 : 1);
         cb.setOnAction(e -> {
             boolean v = cb.isSelected();
             set.accept(v);
@@ -229,7 +232,7 @@ public class ChecklistView extends VBox {
 
     private VBox responsiRow(State s, VBox card, Praktikum p) {
         Label title = new Label("Responsi");
-        title.setStyle("-fx-text-fill: #111827;");
+        title.setStyle("-fx-text-fill: #FFFFFF; -fx-font-size: 13px; -fx-font-weight: bold;");
 
         ToggleGroup g = new ToggleGroup();
         ToggleButton tidak = pilihan("Tidak Free", g, !s.responsiFree);
@@ -248,13 +251,13 @@ public class ChecklistView extends VBox {
         VBox box = new VBox(8, header);
         if (s.responsiFree) {
             Label info = new Label("Free — responsi otomatis dihitung selesai ✓");
-            info.setStyle("-fx-text-fill: #16A34A; -fx-font-size: 11px; -fx-font-weight: bold;");
+            info.setStyle("-fx-text-fill: #4ADE80; -fx-font-size: 11px; -fx-font-weight: bold;");
             box.getChildren().add(info);
         } else {
             CheckBox cb = new CheckBox("Responsi sudah dikerjakan");
-            cb.setStyle("-fx-text-fill: #111827;");
+            cb.setStyle("-fx-text-fill: #FFFFFF; -fx-font-size: 13px; -fx-font-weight: bold;");
             cb.setSelected(s.responsi);
-            cb.setOpacity(s.responsi ? 0.55 : 1);
+            cb.setOpacity(s.responsi ? 0.8 : 1);
             cb.setOnAction(e -> {
                 boolean v = cb.isSelected();
                 s.responsi = v;
@@ -306,8 +309,8 @@ public class ChecklistView extends VBox {
         ToggleButton b = new ToggleButton(text);
         b.setToggleGroup(g);
         b.setSelected(on);
-        b.setStyle("-fx-background-color: " + (on ? "#2563EB" : "white") + ";"
-                + "-fx-text-fill: " + (on ? "white" : "#475569") + ";"
+        b.setStyle("-fx-background-color: " + (on ? "#2563EB" : "#5F646C") + ";"
+                + "-fx-text-fill: " + (on ? "white" : "#E5E7EB") + ";"
                 + "-fx-background-radius: 99; -fx-padding: 5 14; -fx-font-size: 11px;"
                 + "-fx-font-weight: bold; -fx-cursor: hand;");
         return b;
